@@ -694,7 +694,8 @@ td:has(.warning) {
   cursor: pointer;
 }
 
-.at-risk-alerts td button.add-plan-button:hover {
+.at-risk-alerts td button.add-plan-button:hover,
+.at-risk-alerts td button.remove-cart-button:hover {
   color: white;
   background: var(--deep-teal);
 }
@@ -746,6 +747,44 @@ td:has(.warning) {
 
 @media (max-width: 700px) {
   .add-students {
+    margin: 20px 16px;
+    overflow-x: auto;
+  }
+}
+
+/* Review Plan table */
+.review-plan table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+.review-plan th,
+.review-plan td {
+  padding: 12px 16px;
+  text-align: left;
+  border: 1px solid var(--border-color);
+}
+
+.review-plan th {
+  color: white;
+  background: var(--dark-slate);
+}
+
+.review-plan td {
+  font-size: 0.92rem;
+}
+
+.review-plan td button {
+  cursor: pointer;
+}
+
+.review-plan td button:hover {
+  opacity: 1;
+}
+
+@media (max-width: 700px) {
+  .review-plan {
     margin: 20px 16px;
     overflow-x: auto;
   }

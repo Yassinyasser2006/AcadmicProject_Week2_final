@@ -65,7 +65,9 @@ function Login() {
       setPasswordErrorMessage('password can not be empty');
       return false;
     } else if (password.length < 8) {
-      setPasswordErrorMessage('password must be longer than or equal to 8 characters long');
+      setPasswordErrorMessage(
+        'password must be longer than or equal to 8 characters long'
+      );
       return false;
     }
     setPasswordErrorMessage('');
@@ -78,7 +80,9 @@ function Login() {
       <main>
         <div id="loginBox">
           <h1 id="loginHeader">Sign into your account</h1>
-          <p id="guid">Enter your institutional credentials to access your dashboard.</p>
+          <p id="guid">
+            Enter your institutional credentials to access your dashboard.
+          </p>
           {loginError && <p id="emailErrorMessage">{loginError}</p>}
 
           <form onSubmit={handleSubmit} noValidate>
@@ -103,8 +107,6 @@ function Login() {
             <p id="passwordErrorMessage">{passwordErrorMessage}</p>
 
             <br />
-            <input id="keepMeSignedInCheckBox" type="checkbox" />
-            <label>keep me signed in</label>
 
             <Button id="SignInButton">Sign In</Button>
           </form>

@@ -339,6 +339,36 @@ function Profile() {
     );
   }
 
+  function handlePlanUpdated(studentId, courseCode, planValue) {
+    setStudents((previous) =>
+      previous.map((student) =>
+        student._id === studentId
+          ? {
+              ...student,
+              courses: (student.courses || []).map((course) =>
+                course.course === courseCode
+                  ? { ...course, plan: planValue }
+                  : course
+              ),
+            }
+          : student
+      )
+    );
+
+    setSelectedStudent((previous) =>
+      previous?._id === studentId
+        ? {
+            ...previous,
+            courses: (previous.courses || []).map((course) =>
+              course.course === courseCode
+                ? { ...course, plan: planValue }
+                : course
+            ),
+          }
+        : previous
+    );
+  }
+
   async function handleAddStudent(studentId) {
     try {
       const response = await fetch(
@@ -542,6 +572,7 @@ function Profile() {
                 onRemove={handleRemoveFromPlan}
                 onFinalize={handleFinalizePlan}
                 onReopen={handleReopenPlan}
+                onPlanUpdated={handlePlanUpdated}
               />
             </>
           )}
