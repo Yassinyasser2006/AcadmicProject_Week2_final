@@ -1,0 +1,87 @@
+import { useState } from 'react';
+
+function ProfilePicture({ picture, onUpload, inputId }) {
+  const [preview, setPreview] = useState(null);
+  const [message, setMessage] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  function handleChange(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    setMessage('');
+
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setMessage('Please choose an image file.');
+      return;
+    }
+
+    if (file.size > 1000000) {
+      setMessage('Image must be smaller than 1 MB.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => setPreview(reader.result);
+    reader.readAsDataURL(file);
+  }
+
+  async function handleSave() {
+    try {
+      setSaving(true);
+      await onUpload(preview);
+      setPreview(null);
+      setMessage('');
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const shownPicture = preview || picture;
+
+  return (
+    <>
+      {shownPicture ? (
+        <img src={shownPicture} alt="Profile" />
+      ) : (
+        <div className="placeholder-image">No Profile Picture</div>
+      )}
+
+      <div className="picture-actions">
+        <input
+          type="file"
+          id={inputId}
+          accept="image/*"
+          hidden
+          onChange={handleChange}
+        />
+
+        <label htmlFor={inputId} className="edit-button">
+          {picture ? 'Change Picture' : 'Add Picture'}
+        </label>
+
+        {preview && (
+          <div className="picture-buttons">
+            <button type="button" onClick={handleSave} disabled={saving}>
+              {saving ? 'Saving...' : 'Save'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreview(null)}
+              disabled={saving}
+            >
+              Cancel
+            </button>
+          </div>
+        )}
+
+        {message && <p className="error-message">{message}</p>}
+      </div>
+    </>
+  );
+}
+
+export default ProfilePicture;

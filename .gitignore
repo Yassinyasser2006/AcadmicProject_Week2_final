@@ -1,0 +1,7 @@
+node_modules/
+backend/node_modules/
+Academy_Progress-main/node_modules/
+.env
+.env.example
+backend/.env
+.DS_Store

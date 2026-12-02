@@ -1,0 +1,752 @@
+/* 1. GENERAL */
+html {
+  scroll-behavior: none;
+}
+:root {
+  --dark-slate: #293033;
+  --deep-teal: #0d9488;
+  --mint-teal: #5eead4;
+  --page-bg: #f8fafc;
+  --card-bg: #ffffff;
+  --border-color: #cbd5e1;
+  --warning-text: #b45309;
+  --warning-bg: #fef3c7;
+  --success-bg: #ccfbf1;
+  --hover-table-bg:#ebfffa;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--page-bg);
+  color: var(--dark-slate);
+  line-height: 1.5;
+}
+
+/* 2. NAVBAR */
+
+nav {
+  display: flex;
+  top: 0;
+  position: sticky;
+  z-index: 1000;
+  align-items: center;
+  justify-content: space-between;
+  color: white;
+  background-color: #293033;
+  height: 60px;
+  border-bottom: solid #5eead4 4px;
+}
+nav h1 {
+  margin: 0;
+  padding-left: 10px;
+  min-width: 350px;
+}
+#navbarLinksContainer {
+  display: flex;
+  font-size: 20px;
+  align-items: center;
+  justify-content: space-around;
+  height: 50px;
+  width: 250px;
+}
+nav #profileNavBar {
+  color: #5eead4;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+nav .createAccountNavBar {
+  color: rgb(182, 174, 174);
+  padding-left: 11px;
+  text-decoration: none;
+  font-size: 20px;
+  background: none;
+  border: none;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+nav #profileNavBar:hover,
+nav .createAccountNavBar:hover {
+  color: #5eead4;
+}
+
+/* 3. PROFILE */
+.card {
+  max-width: 1000px;
+  margin: 28px auto;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 130px 1fr auto;
+  align-items: center;
+  gap: 12px 20px;
+  background: var(--card-bg);
+  border: 4px solid var(--deep-teal);
+  
+}
+
+/* Profile Photo */
+.card img,
+.placeholder-image {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  object-position: center;
+  border: 3px solid var(--deep-teal);
+  border-radius: 8px;
+  background: #f1f5f9;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.placeholder-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  color: var(--mint-teal);
+  background: var(--dark-slate);
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+.card h2 {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 1.35rem;
+}
+
+.card ul {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  list-style: none;
+  color: #475569;
+  font-size: 0.92rem;
+}
+
+.edit-button {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  padding: 10px 18px;
+  color: var(--deep-teal);
+  background: white;
+  border: 1px solid var(--deep-teal);
+  border-radius: 5px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.edit-button:hover {
+  color: white;
+  background: var(--deep-teal);
+}
+
+/* 4. ACADEMIC TABLES */
+.academic-progress,
+.advising-session-review {
+  max-width: 1000px;
+  margin: 28px auto;
+}
+
+.academic-progress h2,
+.advising-session-review h2 {
+  margin-bottom: 12px;
+  font-size: 1.2rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th,
+td {
+  padding: 12px 16px;
+  text-align: left;
+  border: 1px solid var(--border-color);
+}
+
+th {
+  color: white;
+  background: var(--dark-slate);
+}
+
+td {
+  font-size: 0.92rem;
+}
+
+/* Status Labels */
+td:has(.on-track),
+td:has(.warning) {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.on-track,
+.warning {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.on-track {
+  color: var(--deep-teal);
+  background: var(--success-bg);
+  border: 1px solid var(--deep-teal);
+}
+
+.warning {
+  color: var(--warning-text);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-text);
+}
+
+/* 5. INSTRUCTOR COURSES & ADVISOR STUDENTS */
+.select-courses,
+.selected-courses,
+.selected-students {
+  max-width: 500px;
+  margin: 28px auto;
+}
+
+.select-courses h2,
+.selected-courses h2,
+.selected-students h2 {
+  margin-bottom: 12px;
+  font-size: 1.2rem;
+}
+
+/* Selected Courses & Selected Students */
+.selected-courses tbody tr,
+.selected-students tbody tr {
+  cursor: pointer;
+}
+
+.selected-courses tbody tr:hover,
+.selected-courses tbody tr.active-course,
+.selected-students tbody tr:hover {
+  background: var(--hover-table-bg);
+}
+
+.course-link,
+.student-button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.course-link:hover,
+.student-button:hover {
+  text-decoration: underline;
+}
+
+.select-courses ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  list-style: none;
+}
+
+/* margin: 0 overrides the global label style in Login.css */
+.select-courses label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--deep-teal);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+/* 6. MOBILE */
+@media (max-width: 700px) {
+  .navbar {
+    flex-direction:row;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .card {
+    grid-template-columns: 1fr;
+    margin: 16px;
+    text-align: center;
+  }
+
+  .card img,
+  .placeholder-image,
+  .card h2,
+  .card ul,
+  .edit-button {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self:center;
+  }
+
+  .student-card ul {
+    justify-content: center;
+  }
+
+ .academic-progress,
+ .advising-session-review,
+ .selected-students {
+  margin: 20px 16px;
+  overflow-x: auto;
+}
+}
+/* 7. COURSE TABLE */
+.course-table {
+  max-width: 1000px;
+  margin: 28px auto;
+}
+
+.course-table h2 {
+  margin-bottom: 12px;
+  font-size: 1.2rem;
+}
+
+.selected-courses tbody tr {
+  cursor: pointer;
+}
+
+.selected-courses tbody tr:hover,
+.selected-courses tbody tr.active-course {
+  background: var(--hover-table-bg);
+}
+
+.course-button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .course-table {
+    margin: 20px 16px;
+    overflow-x: auto;
+  }
+}
+
+.advising-session-review {
+  max-width: 750px;
+  margin: 28px auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items:flex-start;
+  gap: 12px;
+  border-radius: 8px;
+}
+
+.advising-review {
+  max-width: 1000px;
+  font-size: 0.92rem;
+  margin: 28px auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 8px;
+  gap: 12px 20px;
+  background: var(--card-bg);
+  border: 1px solid;
+  resize:none;
+}
+.advising-session-review h4 {
+  color:#5f7086;
+}
+
+.submit-button {
+  padding: 10px 18px;
+  color: var(--deep-teal);
+  background: white;
+  align-self: flex-start;
+  font-size: 1rem;
+  border: 1px solid var(--deep-teal);
+  border-radius: 5px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.submit-button:hover {
+  color: white;
+  background: var(--deep-teal);
+}
+.success-message {
+  color: green;
+  font-weight: bold;
+}
+
+.error-message {
+  color: red;
+  font-weight: bold;
+}
+
+/*8. SEARCH BAR */
+
+.search-card {
+  max-width: 650px;
+  margin: 25px auto;
+}
+.search-card h2 {
+  color:#5f7086;
+}
+.search-card input {
+  width:100%;
+  padding: 12px 15px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 12px;
+  box-sizing:border-box;
+}
+.search-card input:focus {
+  outline: none;
+  border-color: #008577;
+}
+
+.finalize-register {
+  background: var(--bg);
+  color: var(--deep-teal);
+  margin-top:18px;
+  padding: 10px 20px;
+  border: none;
+  font-size: 17px;
+  border: 1px solid var(--deep-teal);
+  font-weight:bold;
+  border-radius: 5px;
+  transition: 0.2s;
+  cursor: pointer;
+}
+
+.finalize-register:hover {
+  background: var(--deep-teal);
+  color: white;
+}
+
+.course-link {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.course-link:hover {
+  text-decoration: underline;
+}
+
+.course-table td button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 3px 5px;
+  font-size: 14px;
+}
+
+.course-table td button:hover {
+  opacity: 0.7;
+}
+
+.course-table td input {
+  width: 65px;
+  padding: 5px;
+}
+
+.course-table td button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.edit-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+/* 9. DELETE COMPONENT */
+.delete-course-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 5px 8px;
+  transition: transform 0.33s;
+}
+
+.delete-course-button:hover {
+  transform: scale(1.15);
+}
+
+.delete-course-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.academic-progress th:last-child,
+.academic-progress td:last-child {
+  text-align: center;
+}
+
+.academic-progress h3 {
+  text-decoration:underline;
+}
+/* 10. COURSE CARD (shown when a course is clicked) */
+.course-link.active-link {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.course-subtitle {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: #5b6b73;
+}
+
+.course-info-card {
+  margin: 20px 0 0;
+  padding: 18px 22px;
+  background: white;
+  border: 1px solid var(--border-color);
+  border-left: 5px solid var(--deep-teal);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.course-table .course-info-card {
+  margin: 0 0 20px;
+}
+
+.course-info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.course-info-code {
+  font-size: 0.8rem;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  color: var(--deep-teal);
+}
+
+.course-info-card h3 {
+  margin: 2px 0 12px;
+  font-size: 1.25rem;
+}
+
+.course-info-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+}
+
+.course-info-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 20px;
+  margin: 0 0 14px;
+}
+
+.course-info-stats dt {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5b6b73;
+}
+
+.course-info-stats dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.course-info-plan {
+  grid-column: 1 / -1;
+}
+
+.instructor-actions {
+  max-width: 500px;
+  margin: 24px auto 0;
+  text-align: right;
+}
+
+/* 11. ADVISING REVIEW PLAN */
+.review-plan {
+  max-width: 1000px;
+  margin: 28px auto;
+}
+
+.review-plan h2 {
+  margin-bottom: 12px;
+  font-size: 1.2rem;
+}
+
+.review-plan .finalize-register {
+  margin-top: 14px;
+}
+
+.plan-badge {
+  margin-left: 10px;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  color: var(--deep-teal);
+  background: var(--success-bg);
+  border: 1px solid var(--deep-teal);
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
+.course-table td .add-plan-button,
+.course-table td .remove-cart-button {
+  padding: 5px 10px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  border: 1px solid var(--deep-teal);
+  border-radius: 4px;
+  color: var(--deep-teal);
+  background: white;
+  cursor: pointer;
+}
+
+.course-table td .add-plan-button:hover {
+  color: white;
+  background: var(--deep-teal);
+  opacity: 1;
+}
+
+@media (max-width: 700px) {
+  .review-plan {
+    margin: 20px 16px;
+    overflow-x: auto;
+  }
+}
+
+/* 12. AT-RISK ALERTS */
+.at-risk-alerts {
+  max-width: 1000px;
+  margin: 28px auto;
+}
+
+.alerts-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.at-risk-alerts h2 {
+  font-size: 1.2rem;
+}
+
+.alert-count {
+  margin-left: 10px;
+  padding: 2px 10px;
+  font-size: 0.85rem;
+  color: var(--warning-text);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-text);
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+.at-risk-alerts .warning {
+  white-space: normal;
+  font-size: 0.85rem;
+}
+
+.at-risk-alerts td button.add-plan-button,
+.at-risk-alerts td button.remove-cart-button {
+  padding: 5px 10px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  border: 1px solid var(--deep-teal);
+  border-radius: 4px;
+  color: var(--deep-teal);
+  background: white;
+  cursor: pointer;
+}
+
+.at-risk-alerts td button.add-plan-button:hover {
+  color: white;
+  background: var(--deep-teal);
+}
+
+.at-risk-alerts td button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (max-width: 700px) {
+  .at-risk-alerts {
+    margin: 20px 16px;
+    overflow-x: auto;
+  }
+}
+
+/* 13. ADD STUDENTS (advisor) */
+.add-students {
+  max-width: 500px;
+  margin: 28px auto;
+}
+
+.add-students h2 {
+  margin-bottom: 12px;
+  font-size: 1.2rem;
+}
+
+.add-students-search {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+}
+
+.add-students td button.add-plan-button {
+  padding: 5px 12px;
+  font-weight: bold;
+  border: 1px solid var(--deep-teal);
+  border-radius: 4px;
+  color: var(--deep-teal);
+  background: white;
+  cursor: pointer;
+}
+
+.add-students td button.add-plan-button:hover {
+  color: white;
+  background: var(--deep-teal);
+}
+
+@media (max-width: 700px) {
+  .add-students {
+    margin: 20px 16px;
+    overflow-x: auto;
+  }
+}
