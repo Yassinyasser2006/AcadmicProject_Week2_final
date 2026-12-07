@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './Profile.css';
 import './Courses.css';
-import Navbar from '../components/componentsProfile/Navbar';
+import Navbar from '../components/Navbar';
 import ThisStudentTable from '../components/componentsProfile/componentsAdvisor/ThisStudentTable';
 import StudentInfo from '../components/componentsProfile/componentsStudent/StudentInfo';
 import AcademicProgress from '../components/componentsProfile/componentsStudent/AcademicProgress';
@@ -470,7 +470,7 @@ function Profile() {
 
   return (
     <>
-      <Navbar onSignOut={handleSignOut} />
+      <Navbar variant="authenticated" onSignOut={handleSignOut} />
 
       {user.role === 'Student' && (
         <>
@@ -532,7 +532,9 @@ function Profile() {
           {activeCourse && (
             <CourseTable
               courseCode={activeCourse}
-              catalogCourse={catalog.find((course) => course.code === activeCourse)}
+              catalogCourse={catalog.find(
+                (course) => course.code === activeCourse
+              )}
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
             />

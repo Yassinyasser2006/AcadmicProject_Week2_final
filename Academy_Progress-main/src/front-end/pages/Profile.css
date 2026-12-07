@@ -29,7 +29,7 @@ body {
 }
 
 /* 2. NAVBAR */
-
+/*
 nav {
   display: flex;
   top: 0;
@@ -76,6 +76,7 @@ nav #profileNavBar:hover,
 nav .createAccountNavBar:hover {
   color: #5eead4;
 }
+*/  
 
 /* 3. PROFILE */
 .card {

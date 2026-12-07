@@ -1,5 +1,5 @@
 import './Register.css';
-import Navbar from '../components/componentsRegister/Navbar';
+import Navbar from '../components/Navbar';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -92,12 +92,19 @@ function Register() {
 
   return (
     <>
-      <Navbar />
+      <Navbar variant="register" />
       <div className="register-container">
         <h1 className="register-title">Create Account</h1>
         <p className="register-subtitle">Academic progress & Early Warning</p>
         {successMessage && <p className="success-message">{successMessage}</p>}
-        {serverError && <p className="error-text" style={{ textAlign: 'center', marginBottom: '10px' }}>{serverError}</p>}
+        {serverError && (
+          <p
+            className="error-text"
+            style={{ textAlign: 'center', marginBottom: '10px' }}
+          >
+            {serverError}
+          </p>
+        )}
 
         <form className="register-form" onSubmit={handleSubmit}>
           <input
@@ -137,7 +144,9 @@ function Register() {
               setErrors({ ...errors, universityId: '' });
             }}
           />
-          {errors.universityId && <p className="error-text">{errors.universityId}</p>}
+          {errors.universityId && (
+            <p className="error-text">{errors.universityId}</p>
+          )}
 
           <select
             className="register-select"
@@ -165,7 +174,9 @@ function Register() {
                   setErrors({ ...errors, department: '' });
                 }}
               />
-              {errors.department && <p className="error-text">{errors.department}</p>}
+              {errors.department && (
+                <p className="error-text">{errors.department}</p>
+              )}
             </>
           )}
 
@@ -193,7 +204,9 @@ function Register() {
               setErrors({ ...errors, confirmPassword: '' });
             }}
           />
-          {errors.confirmPassword && <p className="error-text">{errors.confirmPassword}</p>}
+          {errors.confirmPassword && (
+            <p className="error-text">{errors.confirmPassword}</p>
+          )}
 
           <button className="register-button" type="submit">
             Create Account
