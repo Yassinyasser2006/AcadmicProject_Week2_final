@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-function ProfilePicture({ picture, onUpload, inputId }) {
+function ProfilePicture({ picture, onUpload, inputId, onEdit }) {
   const [preview, setPreview] = useState(null);
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
@@ -62,6 +62,12 @@ function ProfilePicture({ picture, onUpload, inputId }) {
         <label htmlFor={inputId} className="edit-button">
           {picture ? 'Change Picture' : 'Add Picture'}
         </label>
+
+        {onEdit && (
+          <button type="button" className="edit-button" onClick={onEdit}>
+            Edit
+          </button>
+        )}
 
         {preview && (
           <div className="picture-buttons">

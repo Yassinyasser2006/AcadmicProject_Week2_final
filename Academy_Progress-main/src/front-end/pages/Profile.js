@@ -154,6 +154,35 @@ function Profile() {
     }));
   }
 
+  function handleSaveProfile({ name, email, department }) {
+    // Frontend-only for now. When the backend endpoint is ready, replace this
+    // with a PATCH /api/users/:id request and use the user it returns.
+    setUser((previousUser) => ({
+      ...previousUser,
+      name,
+      email,
+      department,
+    }));
+
+    const savedUser = localStorage.getItem('currentUser');
+    if (!savedUser) return;
+
+    try {
+      const parsedUser = JSON.parse(savedUser);
+      localStorage.setItem(
+        'currentUser',
+        JSON.stringify({
+          ...parsedUser,
+          fullName: name,
+          email,
+          department,
+        })
+      );
+    } catch {
+      // Ignore malformed localStorage data; the page already falls back to API data.
+    }
+  }
+
   async function handleToggleCourse(courseCode) {
     try {
       const isInCart = cart.includes(courseCode);
@@ -447,7 +476,11 @@ function Profile() {
 
       {user.role === 'Student' && (
         <>
-          <StudentInfo student={user} onUploadPicture={handleUploadPicture} />
+          <StudentInfo
+            student={user}
+            onUploadPicture={handleUploadPicture}
+            onSave={handleSaveProfile}
+          />
 
           <AcademicProgress
             courses={user.courses}
@@ -474,6 +507,7 @@ function Profile() {
           <InstructorInfo
             instructor={user}
             onUploadPicture={handleUploadPicture}
+            onSave={handleSaveProfile}
           />
 
           <div className="instructor-actions">
@@ -510,7 +544,11 @@ function Profile() {
 
       {user.role === 'Advisor' && (
         <>
-          <AdvisorInfo advisor={user} onUploadPicture={handleUploadPicture} />
+          <AdvisorInfo
+            advisor={user}
+            onUploadPicture={handleUploadPicture}
+            onSave={handleSaveProfile}
+          />
 
           {!isStudentSelectionFinalized ? (
             <SelectStudents
