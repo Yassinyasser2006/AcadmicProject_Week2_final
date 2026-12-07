@@ -155,8 +155,6 @@ function Profile() {
   }
 
   function handleSaveProfile({ name, email, department }) {
-    // Frontend-only for now. When the backend endpoint is ready, replace this
-    // with a PATCH /api/users/:id request and use the user it returns.
     setUser((previousUser) => ({
       ...previousUser,
       name,
@@ -179,7 +177,7 @@ function Profile() {
         })
       );
     } catch {
-      // Ignore malformed localStorage data; the page already falls back to API data.
+      /* ignore */
     }
   }
 

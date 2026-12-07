@@ -154,7 +154,6 @@ nav .createAccountNavBar:hover {
   background: var(--deep-teal);
 }
 
-/* Inline profile details form (name, email, department) */
 .profile-edit-form {
   grid-column: 2;
   grid-row: 1 / 3;

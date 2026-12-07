@@ -3,8 +3,6 @@ import ProfilePicture from './ProfilePicture';
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
-// Shared profile card used by students, advisors and instructors.
-// Editing is frontend-only for now; Profile.js receives the new values via onSave.
 function EditableProfileCard({
   person,
   onUploadPicture,
