@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './Profile.css';
 import './Courses.css';
-import Navbar from '../components/componentsProfile/Navbar';
+import Navbar from '../components/Navbar';
 import Search from '../components/componentsProfile/Search';
 import CourseList from '../components/componentsCourses/CourseList';
 
@@ -50,7 +50,7 @@ function Courses() {
 
   return (
     <>
-      <Navbar onSignOut={handleSignOut} />
+      <Navbar variant="authenticated" onSignOut={handleSignOut} />
 
       <div className="courses-page">
         <div className="courses-header">
