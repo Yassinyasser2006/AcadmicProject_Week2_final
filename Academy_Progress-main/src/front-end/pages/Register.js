@@ -1,5 +1,5 @@
 import './Register.css';
-import Navbar from '../components/componentsRegister/Navbar';
+import Navbar from '../components/Navbar';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -92,7 +92,7 @@ function Register() {
 
   return (
     <>
-      <Navbar />
+      <Navbar variant="register" />
       <div className="register-container">
         <h1 className="register-title">Create Account</h1>
         <p className="register-subtitle">Academic progress & Early Warning</p>
