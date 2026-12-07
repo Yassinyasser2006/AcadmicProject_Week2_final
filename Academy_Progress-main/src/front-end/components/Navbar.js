@@ -1,9 +1,38 @@
-import { NavLink } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import './Navbar.css';
 
 function Navbar({ variant = 'home', onSignOut }) {
+    const [visible, setVisible] = useState(true);
+    const location = useLocation();
+    const isHome = location.pathname.toLowerCase() === '/home';
+
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
+
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      if (currentScrollY < 10) {
+        setVisible(true);
+      } else if (currentScrollY > lastScrollY + 5) {
+        setVisible(false);
+      } else if (currentScrollY < lastScrollY - 5) {
+        setVisible(true);
+      }
+
+      lastScrollY = currentScrollY;
+    };
+
+    window.addEventListener('scroll', handleScroll);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+
   return (
-    <nav>
+    <nav className={isHome || visible ? 'navbar visible' : 'navbar hidden'}>
       <h1>Faculty of Science</h1>
 
       <div id="navbarLinksContainer">
@@ -13,7 +42,7 @@ function Navbar({ variant = 'home', onSignOut }) {
               Sign in
             </NavLink>
             <NavLink id="createAccountNavBar" to="/register">
-              Sign up
+              Create Account
             </NavLink>
           </>
         )}
@@ -24,7 +53,7 @@ function Navbar({ variant = 'home', onSignOut }) {
               Sign in
             </NavLink>
             <NavLink id="createAccountNavBar" to="/register">
-              Sign up
+              Create Account
             </NavLink>
           </>
         )}

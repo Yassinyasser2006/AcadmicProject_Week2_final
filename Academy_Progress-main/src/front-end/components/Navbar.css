@@ -11,6 +11,10 @@ nav {
   z-index: 1000;
 }
 
+body {
+  padding-top: 64px;
+}
+
 nav h1 {
   margin: 0;
   padding-left: 10px;
@@ -79,4 +83,30 @@ nav .createAccountNavBar:hover {
 
 #navbarLinksContainer:has(#coursesNavBar) {
   width: 300px;
+}
+
+nav.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: white;
+  background-color: #293033;
+  height: 60px;
+  border-bottom: solid #5eead4 4px;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+
+  transition: transform 0.3s ease-in-out;
+}
+
+nav.navbar.visible {
+  transform: translateY(0);
+}
+
+nav.navbar.hidden {
+  transform: translateY(-100%);
 }
