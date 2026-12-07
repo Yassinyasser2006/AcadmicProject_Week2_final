@@ -1,4 +1,4 @@
-import Navbar from '../components/componentsHome/Navbar';
+import Navbar from '../components/Navbar';
 import { Link } from 'react-router-dom';
 import { useEffect } from 'react';
 import './Home.css';
@@ -10,7 +10,7 @@ export default function Home() {
 
   return (
     <>
-      <Navbar></Navbar>
+      <Navbar />
       <div id="main">
         <h1 id="welcomeToHeader">Welcome to</h1>
         <h1 id="facultyHeader">Faculty</h1>

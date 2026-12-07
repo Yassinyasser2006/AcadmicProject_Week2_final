@@ -5,6 +5,7 @@ body {
   background-color: #f8fafc;
   margin: 0px;
 }
+/*
 nav {
   display: flex;
   align-items: center;
@@ -41,6 +42,7 @@ nav #craeteAccountNavBar {
 nav #craeteAccountNavBar:hover {
   color: #5eead4;
 }
+*/
 main {
   margin-top: auto;
   display: flex;

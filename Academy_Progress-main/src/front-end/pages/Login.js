@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import './Login.css';
 import Input from '../components/loginComponents/input/input';
 import Button from '../components/loginComponents/button/button';
-import Navbar from '../components/loginComponents/Navbar';
+import Navbar from '../components/Navbar';
 
 function Login() {
   const navigate = useNavigate();
@@ -76,7 +76,7 @@ function Login() {
 
   return (
     <>
-      <Navbar />
+      <Navbar variant="login" />
       <main>
         <div id="loginBox">
           <h1 id="loginHeader">Sign into your account</h1>

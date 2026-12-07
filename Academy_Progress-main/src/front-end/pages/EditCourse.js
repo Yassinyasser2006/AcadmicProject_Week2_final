@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import './Profile.css';
 import './Courses.css';
-import Navbar from '../components/componentsProfile/Navbar';
+import Navbar from '../components/Navbar';
 import CourseForm from '../components/componentsCourses/CourseForm';
 
 function EditCourse() {
@@ -66,7 +66,7 @@ function EditCourse() {
 
   return (
     <>
-      <Navbar onSignOut={handleSignOut} />
+      <Navbar variant="authenticated" onSignOut={handleSignOut} />
 
       <div className="courses-page narrow-page">
         <Link to={`/courses/${id}`} className="back-link">
