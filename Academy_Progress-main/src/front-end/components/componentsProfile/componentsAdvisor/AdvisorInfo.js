@@ -1,23 +1,13 @@
-import ProfilePicture from '../ProfilePicture';
+import EditableProfileCard from '../EditableProfileCard';
 
-function AdvisorInfo({ advisor, onUploadPicture }) {
+function AdvisorInfo({ advisor, onUploadPicture, onSave }) {
   return (
-    <section className="card">
-      <ProfilePicture
-        picture={advisor.profilePicture}
-        onUpload={onUploadPicture}
-        inputId="picture-upload"
-      />
-
-      <h2>{advisor.name}</h2>
-
-      <ul>
-        <li>Role: {advisor.role}</li>
-        <li>ID: {advisor.id}</li>
-        <li>Department: {advisor.department}</li>
-        <li>Email: {advisor.email}</li>
-      </ul>
-    </section>
+    <EditableProfileCard
+      person={advisor}
+      onUploadPicture={onUploadPicture}
+      inputId="picture-upload"
+      onSave={onSave}
+    />
   );
 }
 
