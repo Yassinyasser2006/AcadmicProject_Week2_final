@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import './Profile.css';
 import './Courses.css';
-import Navbar from '../components/componentsProfile/Navbar';
+import Navbar from '../components/Navbar';
 import CourseReviews from '../components/componentsCourses/CourseReviews';
 import { getAverageRating } from '../components/componentsCourses/courseHelpers';
 
@@ -117,7 +117,7 @@ function CourseDetails() {
   if (errorMessage) {
     return (
       <>
-        <Navbar onSignOut={handleSignOut} />
+        <Navbar variant="authenticated" onSignOut={handleSignOut} />
         <div className="courses-page">
           <p className="courses-message">{errorMessage}</p>
           <Link to="/courses" className="back-link">
