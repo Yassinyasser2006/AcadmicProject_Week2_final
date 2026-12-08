@@ -133,6 +133,58 @@ app.get("/api/users", async (req, res) => {
   }
 });
 
+app.patch("/api/users/:id/profile", async (req, res) => {
+  try {
+    const { fullName, email, department } = req.body;
+
+    if (!fullName || !fullName.trim()) {
+      return res.status(400).json({ message: "Full name cannot be empty." });
+    }
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return res.status(400).json({ message: "Please enter a valid email address." });
+    }
+
+    const user = await User.findById(req.params.id);
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    const nextEmail = email.trim();
+    const emailTaken = await User.findOne({
+      email: nextEmail,
+      _id: { $ne: user._id },
+    });
+
+    if (emailTaken) {
+      return res.status(409).json({ message: "Email is already in use." });
+    }
+
+    const previousName = user.fullName;
+
+    user.fullName = fullName.trim();
+    user.email = nextEmail;
+    user.department = department ? department.trim() : "";
+
+    await user.save();
+
+    if (user.role === "Advisor" && previousName !== user.fullName) {
+      await User.updateMany(
+        { role: "Student", assignedAdvisor: previousName },
+        { assignedAdvisor: user.fullName },
+      );
+    }
+
+    const userData = user.toObject();
+    delete userData.password;
+
+    res.status(200).json(userData);
+  } catch (error) {
+    sendError(res, error, "Error saving profile.");
+  }
+});
+
 app.patch("/api/users/:id/picture", async (req, res) => {
   try {
     const { picture } = req.body;
@@ -155,6 +207,23 @@ app.patch("/api/users/:id/picture", async (req, res) => {
     res.status(200).json({ message: "Profile picture saved successfully." });
   } catch (error) {
     sendError(res, error, "Error saving profile picture.");
+  }
+});
+
+app.delete("/api/users/:id/picture", async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    user.profilePicture = "";
+    await user.save();
+
+    res.status(200).json({ message: "Profile picture removed successfully." });
+  } catch (error) {
+    sendError(res, error, "Error removing profile picture.");
   }
 });
 

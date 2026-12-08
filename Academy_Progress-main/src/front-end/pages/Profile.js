@@ -181,20 +181,66 @@ function Profile() {
     }));
   }
 
-  function handleRemovePicture() {
+  async function handleRemovePicture() {
+    const response = await fetch(
+      `http://localhost:5001/api/users/${user._id}/picture`,
+      { method: 'DELETE' }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Could not remove the picture.');
+    }
+
     setUser((previousUser) => ({
       ...previousUser,
       profilePicture: null,
     }));
   }
 
-  function handleSaveProfile({ name, email, department }) {
+  async function handleSaveProfile({ name, email, department }) {
+    const response = await fetch(
+      `http://localhost:5001/api/users/${user._id}/profile`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ fullName: name, email, department }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Could not save your profile.');
+    }
+
+    const previousName = user.name;
+
     setUser((previousUser) => ({
       ...previousUser,
-      name,
-      email,
-      department,
+      name: data.fullName,
+      email: data.email,
+      department: data.department || 'N/A',
     }));
+
+    if (previousName !== data.fullName) {
+      setStudents((previous) =>
+        previous.map((student) =>
+          student.assignedAdvisor === previousName
+            ? { ...student, assignedAdvisor: data.fullName }
+            : student
+        )
+      );
+
+      setSelectedStudent((previous) =>
+        previous?.assignedAdvisor === previousName
+          ? { ...previous, assignedAdvisor: data.fullName }
+          : previous
+      );
+    }
 
     const savedUser = localStorage.getItem('currentUser');
     if (!savedUser) return;
@@ -205,9 +251,9 @@ function Profile() {
         'currentUser',
         JSON.stringify({
           ...parsedUser,
-          fullName: name,
-          email,
-          department,
+          fullName: data.fullName,
+          email: data.email,
+          department: data.department || '',
         })
       );
     } catch {

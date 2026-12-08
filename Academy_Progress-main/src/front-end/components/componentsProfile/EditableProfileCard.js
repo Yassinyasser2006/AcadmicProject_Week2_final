@@ -14,6 +14,7 @@ function EditableProfileCard({
   const [isEditing, setIsEditing] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', department: '' });
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   function startEditing() {
     setForm({
@@ -35,7 +36,7 @@ function EditableProfileCard({
     setForm((previous) => ({ ...previous, [name]: value }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const name = form.name.trim();
@@ -52,9 +53,16 @@ function EditableProfileCard({
       return;
     }
 
-    onSave({ name, email, department });
-    setError('');
-    setIsEditing(false);
+    try {
+      setSaving(true);
+      await onSave({ name, email, department });
+      setError('');
+      setIsEditing(false);
+    } catch (saveError) {
+      setError(saveError.message || 'Could not save your profile.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -104,13 +112,14 @@ function EditableProfileCard({
           {error && <p className="error-message">{error}</p>}
 
           <div className="profile-edit-actions">
-            <button type="submit" className="submit-button">
-              Save
+            <button type="submit" className="submit-button" disabled={saving}>
+              {saving ? 'Saving...' : 'Save'}
             </button>
             <button
               type="button"
               className="secondary-button"
               onClick={cancelEditing}
+              disabled={saving}
             >
               Cancel
             </button>
