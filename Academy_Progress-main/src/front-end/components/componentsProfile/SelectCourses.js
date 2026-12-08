@@ -1,27 +1,65 @@
-function SelectCourses({ courses, cart, onToggleCourse, onRegister }) {
+function SelectCourses({
+  courses,
+  catalog = [],
+  cart,
+  onToggleCourse,
+  onRegister,
+  errorMessage = '',
+  successMessage = '',
+  updatingCourseCode = null,
+  isRegistering = false,
+}) {
+  function getCourseLabel(code) {
+    const found =
+      catalog.find((item) => item.code === code) ||
+      courses.find((item) => item.code === code);
+    return found ? `${code} - ${found.name}` : code;
+  }
+
   return (
     <section className="select-courses">
       <h2>Select Courses</h2>
 
+      {errorMessage && (
+        <p className="error-message" role="alert">
+          {errorMessage}
+        </p>
+      )}
+
+      {successMessage && <p className="success-message">{successMessage}</p>}
+
       {courses.length === 0 ? (
         <p>No more courses are available for registration.</p>
       ) : (
-        <>
-          <ul>
-            {courses.map((course) => (
+        <ul>
+          {courses.map((course) => {
+            const inCart = cart.includes(course.code);
+            const isUpdating = updatingCourseCode === course.code;
+
+            return (
               <li key={course.code}>
                 <label>
                   <input
                     type="checkbox"
-                    checked={cart.includes(course.code)}
+                    checked={inCart}
+                    disabled={isUpdating || isRegistering}
                     onChange={() => onToggleCourse(course.code)}
                   />
-                  {course.code} - {course.name}
+                  <span>
+                    {course.code} - {course.name}
+                  </span>
+                  {inCart && (
+                    <span className="in-cart-badge">Added to Cart</span>
+                  )}
                 </label>
               </li>
-            ))}
-          </ul>
+            );
+          })}
+        </ul>
+      )}
 
+      {(courses.length > 0 || cart.length > 0) && (
+        <>
           <div className="cart-summary">
             <h3>Your Cart ({cart.length})</h3>
 
@@ -29,18 +67,23 @@ function SelectCourses({ courses, cart, onToggleCourse, onRegister }) {
               <p>No courses added yet.</p>
             ) : (
               <ul className="cart-list">
-                {cart.map((code) => (
-                  <li key={code}>
-                    <span>{code}</span>
-                    <button
-                      type="button"
-                      className="remove-cart-button"
-                      onClick={() => onToggleCourse(code)}
-                    >
-                      Remove
-                    </button>
-                  </li>
-                ))}
+                {cart.map((code) => {
+                  const isUpdating = updatingCourseCode === code;
+
+                  return (
+                    <li key={code}>
+                      <span>{getCourseLabel(code)}</span>
+                      <button
+                        type="button"
+                        className="remove-cart-button"
+                        onClick={() => onToggleCourse(code)}
+                        disabled={isUpdating || isRegistering}
+                      >
+                        {isUpdating ? 'Removing...' : 'Remove'}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
@@ -49,9 +92,11 @@ function SelectCourses({ courses, cart, onToggleCourse, onRegister }) {
             type="button"
             className="finalize-register"
             onClick={onRegister}
-            disabled={cart.length === 0}
+            disabled={
+              cart.length === 0 || isRegistering || updatingCourseCode !== null
+            }
           >
-            Register Selected Courses
+            {isRegistering ? 'Registering...' : 'Register Selected Courses'}
           </button>
         </>
       )}

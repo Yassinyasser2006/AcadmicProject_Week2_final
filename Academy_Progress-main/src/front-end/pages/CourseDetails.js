@@ -5,6 +5,11 @@ import './Courses.css';
 import Navbar from '../components/Navbar';
 import CourseReviews from '../components/componentsCourses/CourseReviews';
 import { getAverageRating } from '../components/componentsCourses/courseHelpers';
+import {
+  fetchUserById,
+  addCourseToCart,
+  removeCourseFromCart,
+} from '../components/componentsCourses/cartApi';
 
 function CourseDetails() {
   const navigate = useNavigate();
@@ -14,6 +19,8 @@ function CourseDetails() {
   const [cart, setCart] = useState([]);
   const [selectedCourses, setSelectedCourses] = useState([]);
   const [errorMessage, setErrorMessage] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [cartLoading, setCartLoading] = useState(false);
 
   useEffect(() => {
     document.title = 'Course Details - Faculty of Science';
@@ -24,7 +31,20 @@ function CourseDetails() {
       return;
     }
 
-    const parsedUser = JSON.parse(savedUser);
+    let parsedUser;
+    try {
+      parsedUser = JSON.parse(savedUser);
+    } catch {
+      localStorage.removeItem('currentUser');
+      navigate('/login');
+      return;
+    }
+
+    if (!parsedUser?._id) {
+      navigate('/login');
+      return;
+    }
+
     setUser(parsedUser);
 
     fetch(`http://localhost:5001/api/courses/${id}`)
@@ -35,15 +55,18 @@ function CourseDetails() {
       .then((data) => setCourse(data))
       .catch(() => setErrorMessage('Could not load this course.'));
 
-    fetch(`http://localhost:5001/api/users/${parsedUser._id}`)
-      .then((res) => res.json())
+    fetchUserById(parsedUser._id)
       .then((data) => {
+        setUser(data);
         setCart(data.cart || []);
         setSelectedCourses(data.selectedCourses || []);
       })
-      .catch(() => {
+      .catch((error) => {
         setCart([]);
         setSelectedCourses([]);
+        setActionError(
+          error.message || 'Could not load your cart from the server.'
+        );
       });
   }, [navigate, id]);
 
@@ -52,38 +75,33 @@ function CourseDetails() {
     navigate('/login');
   }
 
-  async function handleToggleCart() {
+  async function handleAddToCart() {
+    if (!user?._id || !course?.code) return;
+    setActionError('');
+    setCartLoading(true);
+
     try {
-      const isInCart = cart.includes(course.code);
-      let response;
-
-      if (isInCart) {
-        response = await fetch(
-          `http://localhost:5001/api/users/${user._id}/cart/${encodeURIComponent(course.code)}`,
-          { method: 'DELETE' }
-        );
-      } else {
-        response = await fetch(
-          `http://localhost:5001/api/users/${user._id}/cart`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ courseCode: course.code }),
-          }
-        );
-      }
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Could not update the cart.');
-      }
-
-      setCart(data.cart);
+      const updatedCart = await addCourseToCart(user._id, course.code);
+      setCart(updatedCart);
     } catch (error) {
-      alert(error.message);
+      setActionError(error.message);
+    } finally {
+      setCartLoading(false);
+    }
+  }
+
+  async function handleRemoveFromCart() {
+    if (!user?._id || !course?.code) return;
+    setActionError('');
+    setCartLoading(true);
+
+    try {
+      const updatedCart = await removeCourseFromCart(user._id, course.code);
+      setCart(updatedCart);
+    } catch (error) {
+      setActionError(error.message);
+    } finally {
+      setCartLoading(false);
     }
   }
 
@@ -93,6 +111,8 @@ function CourseDetails() {
     );
 
     if (!confirmed) return;
+
+    setActionError('');
 
     try {
       const response = await fetch(
@@ -108,7 +128,7 @@ function CourseDetails() {
 
       navigate('/courses');
     } catch (error) {
-      alert(error.message);
+      setActionError(error.message);
     }
   }
 
@@ -137,7 +157,7 @@ function CourseDetails() {
 
   return (
     <>
-      <Navbar onSignOut={handleSignOut} />
+      <Navbar variant="authenticated" onSignOut={handleSignOut} />
 
       <div className="courses-page">
         <Link to="/courses" className="back-link">
@@ -161,20 +181,38 @@ function CourseDetails() {
                 </span>
               )}
 
-              {canRegister && !isRegistered && (
+              {canRegister && !isRegistered && !isInCart && (
                 <button
                   type="button"
                   className="finalize-register"
-                  onClick={handleToggleCart}
+                  onClick={handleAddToCart}
+                  disabled={cartLoading}
                 >
-                  {isInCart ? 'Remove from Cart' : 'Add to Cart'}
+                  {cartLoading ? 'Adding...' : 'Add to Cart'}
                 </button>
               )}
 
-              {canRegister && isInCart && !isRegistered && (
-                <Link to="/profile" className="view-link">
-                  Review cart in profile
-                </Link>
+              {canRegister && !isRegistered && isInCart && (
+                <>
+                  <button
+                    type="button"
+                    className="finalize-register"
+                    disabled
+                  >
+                    Added to Cart
+                  </button>
+                  <button
+                    type="button"
+                    className="remove-cart-button"
+                    onClick={handleRemoveFromCart}
+                    disabled={cartLoading}
+                  >
+                    {cartLoading ? 'Removing...' : 'Remove from Cart'}
+                  </button>
+                  <Link to="/profile" className="view-link">
+                    Review cart in profile
+                  </Link>
+                </>
               )}
 
               {user.role === 'Instructor' && (
@@ -192,6 +230,12 @@ function CourseDetails() {
                 </>
               )}
             </div>
+
+            {actionError && (
+              <p className="error-message" role="alert">
+                {actionError}
+              </p>
+            )}
           </div>
         </section>
 
