@@ -80,6 +80,46 @@
   background: rgb(249, 31, 31);
 }
 
+.remove-cart-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.in-cart-badge {
+  padding: 2px 8px;
+  font-size: 0.78rem;
+  font-weight: bold;
+  color: var(--deep-teal);
+  background: var(--success-bg);
+  border: 1px solid var(--deep-teal);
+  border-radius: 4px;
+}
+
+.courses-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.courses-cart-error {
+  margin: 12px 0;
+  text-align: center;
+}
+
+.course-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.course-card-actions .course-card-btn {
+  margin-top: 0;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+
 .finalize-register:disabled {
   cursor: not-allowed;
   opacity: 0.5;

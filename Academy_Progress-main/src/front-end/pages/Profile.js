@@ -17,12 +17,21 @@ import ReviewPlan from '../components/componentsProfile/componentsAdvisor/Review
 import SelectedStudents from '../components/componentsProfile/componentsAdvisor/SelectedStudents';
 import SelectedCourses from '../components/componentsProfile/componentsInstructor/SelectedCourses';
 import CourseTable from '../components/componentsProfile/componentsInstructor/CourseTable';
+import {
+  fetchUserById,
+  addCourseToCart,
+  removeCourseFromCart,
+} from '../components/componentsCourses/cartApi';
 
 function Profile() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [selectedCourses, setSelectedCourses] = useState([]);
   const [cart, setCart] = useState([]);
+  const [cartError, setCartError] = useState('');
+  const [cartSuccess, setCartSuccess] = useState('');
+  const [updatingCourseCode, setUpdatingCourseCode] = useState(null);
+  const [isRegistering, setIsRegistering] = useState(false);
   const [catalog, setCatalog] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCourse, setActiveCourse] = useState(null);
@@ -44,10 +53,21 @@ function Profile() {
       return;
     }
 
-    const parsedUser = JSON.parse(savedUser);
+    let parsedUser;
+    try {
+      parsedUser = JSON.parse(savedUser);
+    } catch {
+      localStorage.removeItem('currentUser');
+      navigate('/login');
+      return;
+    }
 
-    fetch(`http://localhost:5001/api/users/${parsedUser._id}`)
-      .then((res) => res.json())
+    if (!parsedUser?._id) {
+      navigate('/login');
+      return;
+    }
+
+    fetchUserById(parsedUser._id)
       .then((data) => {
         setUser({
           _id: data._id,
@@ -67,7 +87,7 @@ function Profile() {
         setReviewPlan(data.reviewPlan || []);
         setPlanFinalized(data.reviewPlanFinalized || false);
       })
-      .catch(() => {
+      .catch((error) => {
         setUser({
           _id: parsedUser._id,
           profilePicture: null,
@@ -80,10 +100,17 @@ function Profile() {
           courses: parsedUser.courses || [],
         });
         setSelectedCourses(parsedUser.selectedCourses || []);
+        setCart([]);
+        setCartError(
+          error.message || 'Could not load your cart from the server.'
+        );
       });
 
     fetch('http://localhost:5001/api/courses')
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error('Could not load courses.');
+        return res.json();
+      })
       .then((data) => setCatalog(data))
       .catch(() => setCatalog([]));
   }, [navigate]);
@@ -189,37 +216,21 @@ function Profile() {
   }
 
   async function handleToggleCourse(courseCode) {
+    setCartError('');
+    setCartSuccess('');
+    setUpdatingCourseCode(courseCode);
+
     try {
       const isInCart = cart.includes(courseCode);
-      let response;
+      const updatedCart = isInCart
+        ? await removeCourseFromCart(user._id, courseCode)
+        : await addCourseToCart(user._id, courseCode);
 
-      if (isInCart) {
-        response = await fetch(
-          `http://localhost:5001/api/users/${user._id}/cart/${encodeURIComponent(courseCode)}`,
-          { method: 'DELETE' }
-        );
-      } else {
-        response = await fetch(
-          `http://localhost:5001/api/users/${user._id}/cart`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ courseCode }),
-          }
-        );
-      }
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Could not update the cart.');
-      }
-
-      setCart(data.cart);
+      setCart(updatedCart);
     } catch (error) {
-      alert(error.message);
+      setCartError(error.message);
+    } finally {
+      setUpdatingCourseCode(null);
     }
   }
 
@@ -260,6 +271,10 @@ function Profile() {
   }
 
   async function handleRegister() {
+    setCartError('');
+    setCartSuccess('');
+    setIsRegistering(true);
+
     try {
       const url = `http://localhost:5001/api/users/${user._id}/registration`;
 
@@ -279,8 +294,11 @@ function Profile() {
         ...previousUser,
         courses: data.courses,
       }));
+      setCartSuccess(data.message || 'Registration completed successfully.');
     } catch (error) {
-      alert(error.message);
+      setCartError(error.message);
+    } finally {
+      setIsRegistering(false);
     }
   }
 
@@ -499,9 +517,14 @@ function Profile() {
 
           <SelectCourses
             courses={availableCourses}
+            catalog={catalog}
             cart={cart}
             onToggleCourse={handleToggleCourse}
             onRegister={handleRegister}
+            errorMessage={cartError}
+            successMessage={cartSuccess}
+            updatingCourseCode={updatingCourseCode}
+            isRegistering={isRegistering}
           />
 
           <AdvisingSessionReview studentId={user._id} />
@@ -533,9 +556,14 @@ function Profile() {
 
           <SelectCourses
             courses={availableCourses}
+            catalog={catalog}
             cart={cart}
             onToggleCourse={handleToggleCourse}
             onRegister={handleRegister}
+            errorMessage={cartError}
+            successMessage={cartSuccess}
+            updatingCourseCode={updatingCourseCode}
+            isRegistering={isRegistering}
           />
 
           {activeCourse && (
