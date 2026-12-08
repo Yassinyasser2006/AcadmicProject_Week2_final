@@ -1,10 +1,11 @@
 import EditableProfileCard from '../EditableProfileCard';
 
-function StudentInfo({ student, onUploadPicture, onSave }) {
+function StudentInfo({ student, onUploadPicture, onRemovePicture, onSave }) {
   return (
     <EditableProfileCard
       person={student}
       onUploadPicture={onUploadPicture}
+      onRemovePicture={onRemovePicture}
       inputId="picture-upload"
       onSave={onSave}
       extraFields={[

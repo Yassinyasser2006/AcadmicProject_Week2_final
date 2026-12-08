@@ -6,6 +6,7 @@ const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 function EditableProfileCard({
   person,
   onUploadPicture,
+  onRemovePicture,
   inputId,
   onSave,
   extraFields = [],
@@ -61,8 +62,10 @@ function EditableProfileCard({
       <ProfilePicture
         picture={person.profilePicture}
         onUpload={onUploadPicture}
+        onRemove={onRemovePicture}
         inputId={inputId}
-        onEdit={isEditing ? null : startEditing}
+        onEdit={startEditing}
+        isEditing={isEditing}
       />
 
       {isEditing ? (

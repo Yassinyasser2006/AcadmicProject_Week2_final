@@ -1,6 +1,13 @@
 import { useState } from 'react';
 
-function ProfilePicture({ picture, onUpload, inputId, onEdit }) {
+function ProfilePicture({
+  picture,
+  onUpload,
+  onRemove,
+  inputId,
+  onEdit,
+  isEditing,
+}) {
   const [preview, setPreview] = useState(null);
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
@@ -40,6 +47,19 @@ function ProfilePicture({ picture, onUpload, inputId, onEdit }) {
     }
   }
 
+  async function handleRemove() {
+    try {
+      setSaving(true);
+      await onRemove();
+      setPreview(null);
+      setMessage('');
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const shownPicture = preview || picture;
 
   return (
@@ -59,29 +79,44 @@ function ProfilePicture({ picture, onUpload, inputId, onEdit }) {
           onChange={handleChange}
         />
 
-        <label htmlFor={inputId} className="edit-button">
-          {picture ? 'Change Picture' : 'Add Picture'}
-        </label>
-
-        {onEdit && (
+        {!isEditing && onEdit && (
           <button type="button" className="edit-button" onClick={onEdit}>
             Edit
           </button>
         )}
 
-        {preview && (
-          <div className="picture-buttons">
-            <button type="button" onClick={handleSave} disabled={saving}>
-              {saving ? 'Saving...' : 'Save'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setPreview(null)}
-              disabled={saving}
-            >
-              Cancel
-            </button>
-          </div>
+        {isEditing && (
+          <>
+            <label htmlFor={inputId} className="edit-button">
+              {shownPicture ? 'Change Picture' : 'Add Picture'}
+            </label>
+
+            {shownPicture && !preview && (
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={handleRemove}
+                disabled={saving}
+              >
+                {saving ? 'Removing...' : 'Remove Picture'}
+              </button>
+            )}
+
+            {preview && (
+              <div className="picture-buttons">
+                <button type="button" onClick={handleSave} disabled={saving}>
+                  {saving ? 'Saving...' : 'Save Picture'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreview(null)}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+          </>
         )}
 
         {message && <p className="error-message">{message}</p>}

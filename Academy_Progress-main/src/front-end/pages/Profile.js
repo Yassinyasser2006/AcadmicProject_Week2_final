@@ -154,6 +154,13 @@ function Profile() {
     }));
   }
 
+  function handleRemovePicture() {
+    setUser((previousUser) => ({
+      ...previousUser,
+      profilePicture: null,
+    }));
+  }
+
   function handleSaveProfile({ name, email, department }) {
     setUser((previousUser) => ({
       ...previousUser,
@@ -477,6 +484,7 @@ function Profile() {
           <StudentInfo
             student={user}
             onUploadPicture={handleUploadPicture}
+            onRemovePicture={handleRemovePicture}
             onSave={handleSaveProfile}
           />
 
@@ -505,6 +513,7 @@ function Profile() {
           <InstructorInfo
             instructor={user}
             onUploadPicture={handleUploadPicture}
+            onRemovePicture={handleRemovePicture}
             onSave={handleSaveProfile}
           />
 
@@ -545,6 +554,7 @@ function Profile() {
           <AdvisorInfo
             advisor={user}
             onUploadPicture={handleUploadPicture}
+            onRemovePicture={handleRemovePicture}
             onSave={handleSaveProfile}
           />
 
