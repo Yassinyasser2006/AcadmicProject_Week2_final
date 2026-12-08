@@ -134,54 +134,36 @@ app.get("/api/users", async (req, res) => {
   }
 });
 
+const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
 app.patch("/api/users/:id/profile", async (req, res) => {
   try {
-    const { fullName, email, department } = req.body;
+    const { name, email, department } = req.body;
 
-    if (!fullName || !fullName.trim()) {
-      return res.status(400).json({ message: "Full name cannot be empty." });
+    if (!name || !name.trim()) {
+      return res.status(400).json({ message: "Name cannot be empty." });
     }
-
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!email || !EMAIL_REGEX.test(email.trim())) {
       return res.status(400).json({ message: "Please enter a valid email address." });
     }
 
     const user = await User.findById(req.params.id);
-
     if (!user) {
       return res.status(404).json({ message: "User not found." });
     }
 
-    const nextEmail = email.trim();
-    const emailTaken = await User.findOne({
-      email: nextEmail,
-      _id: { $ne: user._id },
-    });
-
-    if (emailTaken) {
-      return res.status(409).json({ message: "Email is already in use." });
-    }
-
-    const previousName = user.fullName;
-
-    user.fullName = fullName.trim();
-    user.email = nextEmail;
-    user.department = department ? department.trim() : "";
-
+    user.fullName = name.trim();
+    user.email = email.trim();
+    user.department = (department || "").trim();
     await user.save();
 
-    if (user.role === "Advisor" && previousName !== user.fullName) {
-      await User.updateMany(
-        { role: "Student", assignedAdvisor: previousName },
-        { assignedAdvisor: user.fullName },
-      );
-    }
-
-    const userData = user.toObject();
-    delete userData.password;
-
-    res.status(200).json(userData);
+    res.status(200).json({ message: "Profile saved successfully." });
   } catch (error) {
+    if (error.code === 11000) {
+      return res
+        .status(409)
+        .json({ message: "This email is already used by another user." });
+    }
     sendError(res, error, "Error saving profile.");
   }
 });
@@ -208,6 +190,45 @@ app.patch("/api/users/:id/picture", async (req, res) => {
     res.status(200).json({ message: "Profile picture saved successfully." });
   } catch (error) {
     sendError(res, error, "Error saving profile picture.");
+  }
+});
+app.patch("/api/users/:id/fullName", async(req, res) => {
+  try {const user =await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+  
+    user.fullName=fullName.trim();
+    await user.save();
+    res.status(200).json({ message: "Full name updated successfully." });
+  } catch (error) {
+    sendError(res, error, "Error updating full name.");
+  }
+});
+app.patch("/api/users/:id/department", async(req, res) => {
+  try {const user =await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+  
+    user.department=department.trim();
+    await user.save();
+    res.status(200).json({ message: "Department updated successfully." });
+  } catch (error) {
+    sendError(res, error, "Error updating department.");
+  }
+});
+app.patch("/api/users/:id/email", async(req, res) => {  
+try {const user =await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+  
+    user.email=email.trim();
+    await user.save();
+    res.status(200).json({ message: "Email updated successfully." });
+  } catch (error) {
+    sendError(res, error, "Error updating email.");
   }
 });
 app.get("/api/reviews/:studentId", async (req, res) => {

@@ -35,35 +35,31 @@ function EditableProfileCard({
     const { name, value } = event.target;
     setForm((previous) => ({ ...previous, [name]: value }));
   }
+async function handleSubmit(event) {
+  event.preventDefault();
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  const name = form.name.trim();
+  const email = form.email.trim();
+  const department = form.department.trim();
 
-    const name = form.name.trim();
-    const email = form.email.trim();
-    const department = form.department.trim();
-
-    if (!name) {
-      setError('Name cannot be empty.');
-      return;
-    }
-
-    if (!EMAIL_REGEX.test(email)) {
-      setError('Please enter a valid email address.');
-      return;
-    }
-
-    try {
-      setSaving(true);
-      await onSave({ name, email, department });
-      setError('');
-      setIsEditing(false);
-    } catch (saveError) {
-      setError(saveError.message || 'Could not save your profile.');
-    } finally {
-      setSaving(false);
-    }
+  if (!name) {
+    setError('Name cannot be empty.');
+    return;
   }
+
+  if (!EMAIL_REGEX.test(email)) {
+    setError('Please enter a valid email address.');
+    return;
+  }
+
+  try {
+    await onSave({ name, email, department });
+    setError('');
+    setIsEditing(false);
+  } catch (err) {
+    setError(err.message);
+  }
+}
 
   return (
     <section className="card">
