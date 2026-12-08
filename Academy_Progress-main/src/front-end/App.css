@@ -11,18 +11,40 @@
 *::before,
 *::after {
   box-sizing: border-box;
-} 
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
 
 img {
   width: 120px;
   height: 120px;
+  max-width: 100%;
   object-fit: cover;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+textarea,
+select {
+  border-radius: 8px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  max-width: 100%;
 }
 
 .student-card img,
 .placeholder-image {
   width: 150px;
   height: 150px;
+  max-width: 100%;
   border-radius: 8px;
   object-fit: cover;
 }
@@ -34,4 +56,28 @@ img {
   align-items: center;
   color: #64748b;
   font-size: 13px;
+}
+
+@media (max-width: 1024px) {
+  .student-card img,
+  .placeholder-image {
+    width: 135px;
+    height: 135px;
+  }
+}
+
+@media (max-width: 768px) {
+  .student-card img,
+  .placeholder-image {
+    width: 120px;
+    height: 120px;
+  }
+}
+
+@media (max-width: 480px) {
+  .student-card img,
+  .placeholder-image {
+    width: 100px;
+    height: 100px;
+  }
 }

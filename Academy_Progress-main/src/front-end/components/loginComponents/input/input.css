@@ -1,12 +1,35 @@
 .inputField {
     background-color:#eeeeef;
-    border: 0.1vw #64748b solid;
-    border-radius: 5px;
-    height: 25px;
-    width: 400px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 14px;
+    box-sizing: border-box;
+    min-height: 42px;
+    height: auto;
+    width: 100%;
+    max-width: 400px;
     font-size: 16px;
 }
 .inputField:focus {
     outline: none ;
-    border: 0.2vw #0D9488 solid;
+    border: 2px solid #0D9488;
+}
+
+@media (max-width: 1024px) {
+    .inputField {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .inputField {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .inputField {
+        font-size: 15px;
+    }
 }

@@ -1,71 +1,130 @@
 body {
   background-color: #f8fafc;
   margin: 0px;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 main {
   margin-top: auto;
   display: flex;
-  justify-content: space-between;
   min-height: 90vh;
-  width: 100vw;
+  width: 100%;
+  padding: 24px 16px;
+  box-sizing: border-box;
 
   justify-content: center;
-  align-items: center;
   align-items: center;
 }
 #loginBox {
   background-color: white;
   border: solid #0d9488 4px;
   min-height: 500px;
-  width: 450px;
+  width: 100%;
+  max-width: 450px;
+  padding: 20px 24px 28px;
+  box-sizing: border-box;
   border-radius: 40px;
 }
 #loginHeader {
   color: black;
-  padding-top: 20px;
+  padding-top: 10px;
   text-align: center;
 }
 #guid {
-  margin-left: 0.5vw;
+  margin-left: 0;
   color: gray;
 }
 .loginBox .guid {
   color: gray;
 }
 .input {
-  margin-left: 1vw;
+  margin-left: 0;
   margin-top: 10px;
+  width: 100%;
   transition: 0.05s 0.05s;
 }
 label {
   display: inline-block;
-  margin-top: 2vh;
-  margin-left: 0.5vw;
+  margin-top: 16px;
+  margin-left: 0;
 }
 #keepMeSignedInCheckBox {
   display: inline-block;
-  margin-top: 4vh;
-  margin-left: 1.4vw;
+  margin-top: 24px;
+  margin-left: 4px;
 }
 #SignInButton {
   margin-left: auto;
   margin-right: auto;
-  margin-top: 50px;
-  width: 250px;
+  margin-top: 36px;
+  width: 100%;
+  max-width: 250px;
 }
 #registerFromHereLink {
   display: inline-block;
   color: #0d9488;
-  margin-left: 2vw;
+  margin-left: 4px;
   text-decoration: none;
-  margin-top: 10px;
+  margin-top: 14px;
 }
 #registerFromHereLink:hover {
   color: #10b7a9;
 }
 #passwordErrorMessage , #emailErrorMessage {
   color: red;
-  margin-left: 0.2vw;
+  margin-left: 0;
   z-index: 2;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+textarea,
+select {
+  border-radius: 8px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  max-width: 100%;
+}
+
+@media (max-width: 1024px) {
+  main {
+    padding: 24px 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  #loginBox {
+    max-width: 420px;
+    padding: 20px;
+    border-radius: 28px;
+    min-height: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  main {
+    padding: 16px 12px;
+    min-height: calc(100vh - 104px);
+  }
+
+  #loginBox {
+    padding: 18px 16px;
+    border-radius: 20px;
+  }
+
+  #SignInButton {
+    margin-top: 24px;
+    max-width: 100%;
+  }
+
+  #registerFromHereLink {
+    display: block;
+    margin-left: 0;
+    text-align: center;
+  }
 }

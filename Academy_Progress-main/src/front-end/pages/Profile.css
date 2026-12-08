@@ -1,6 +1,9 @@
 /* 1. GENERAL */
-html {
+html,
+body {
   scroll-behavior: none;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 :root {
   --dark-slate: #293033;
@@ -26,6 +29,20 @@ body {
   background: var(--page-bg);
   color: var(--dark-slate);
   line-height: 1.5;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+textarea,
+select {
+  border-radius: 8px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  max-width: 100%;
 }
 
 /* 2. PROFILE */
@@ -125,12 +142,14 @@ body {
 }
 
 .profile-edit-form input {
-  padding: 8px 10px;
+  width: 100%;
+  padding: 10px 14px;
+  box-sizing: border-box;
   font: inherit;
   color: var(--dark-slate);
   background: white;
   border: 1px solid var(--border-color);
-  border-radius: 5px;
+  border-radius: 8px;
 }
 
 .profile-edit-form input:focus {
@@ -140,6 +159,7 @@ body {
 
 .profile-edit-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 4px;
 }
@@ -269,17 +289,48 @@ td:has(.warning) {
   cursor: pointer;
 }
 
-/* 5. MOBILE */
-@media (max-width: 700px) {
+/* 5. MOBILE & TABLET */
+@media (max-width: 1024px) {
+  .card,
+  .academic-progress,
+  .advising-session-review,
+  .course-table,
+  .review-plan,
+  .at-risk-alerts,
+  .search-card,
+  .select-courses,
+  .selected-courses,
+  .selected-students,
+  .add-students,
+  .instructor-actions {
+    margin-left: 16px;
+    margin-right: 16px;
+    max-width: calc(100% - 32px);
+  }
+
+  .academic-progress,
+  .course-table,
+  .review-plan,
+  .at-risk-alerts,
+  .selected-courses,
+  .selected-students,
+  .add-students {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 768px) {
   .navbar {
-    flex-direction:row;
+    flex-direction: row;
     gap: 10px;
-    padding: 14px 16px;
+    padding: 10px 14px;
   }
 
   .card {
     grid-template-columns: 1fr;
     margin: 16px;
+    max-width: calc(100% - 32px);
+    padding: 18px;
     text-align: center;
   }
 
@@ -290,7 +341,7 @@ td:has(.warning) {
   .edit-button {
     grid-column: 1;
     grid-row: auto;
-    justify-self:center;
+    justify-self: center;
   }
 
   .card .profile-edit-form {
@@ -305,12 +356,58 @@ td:has(.warning) {
     justify-content: center;
   }
 
- .academic-progress,
- .advising-session-review,
- .selected-students {
-  margin: 20px 16px;
-  overflow-x: auto;
+  .academic-progress,
+  .advising-session-review,
+  .selected-courses,
+  .selected-students,
+  .select-courses,
+  .search-card,
+  .instructor-actions {
+    margin: 20px 16px;
+    max-width: calc(100% - 32px);
+    overflow-x: auto;
+  }
 }
+
+@media (max-width: 480px) {
+  .card {
+    margin: 12px;
+    max-width: calc(100% - 24px);
+    padding: 14px;
+  }
+
+  .academic-progress,
+  .advising-session-review,
+  .selected-courses,
+  .selected-students,
+  .select-courses,
+  .search-card,
+  .instructor-actions {
+    margin: 16px 12px;
+    max-width: calc(100% - 24px);
+  }
+
+  .select-courses ul {
+    flex-direction: column;
+  }
+
+  .select-courses label {
+    width: 100%;
+  }
+
+  .profile-edit-actions button,
+  .edit-button,
+  .submit-button,
+  .finalize-register {
+    width: 100%;
+    text-align: center;
+  }
+
+  th,
+  td {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
 }
 /* 6. COURSE TABLE */
 .course-table {
@@ -340,37 +437,49 @@ td:has(.warning) {
   cursor: pointer;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
   .course-table {
     margin: 20px 16px;
+    max-width: calc(100% - 32px);
     overflow-x: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .course-table {
+    margin: 16px 12px;
+    max-width: calc(100% - 24px);
   }
 }
 
 .advising-session-review {
   max-width: 750px;
+  width: 100%;
   margin: 28px auto;
   padding: 24px;
   display: flex;
   flex-direction: column;
-  align-items:flex-start;
+  align-items: flex-start;
   gap: 12px;
   border-radius: 8px;
+  box-sizing: border-box;
 }
 
 .advising-review {
+  width: 100%;
   max-width: 1000px;
+  box-sizing: border-box;
   font-size: 0.92rem;
   margin: 28px auto;
-  padding: 24px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
   border-radius: 8px;
   gap: 12px 20px;
   background: var(--card-bg);
-  border: 1px solid;
-  resize:none;
+  border: 1px solid var(--border-color);
+  resize: none;
 }
 .advising-session-review h4 {
   color:#5f7086;
@@ -412,12 +521,12 @@ td:has(.warning) {
   color:#5f7086;
 }
 .search-card input {
-  width:100%;
-  padding: 12px 15px;
-  border: 1px solid #ccc;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
-  font-size: 12px;
-  box-sizing:border-box;
+  font-size: 14px;
+  box-sizing: border-box;
 }
 .search-card input:focus {
   outline: none;
@@ -470,8 +579,13 @@ td:has(.warning) {
 }
 
 .course-table td input {
-  width: 65px;
-  padding: 5px;
+  width: 100%;
+  min-width: 72px;
+  max-width: 100px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
 }
 
 .course-table td button:disabled {
@@ -641,10 +755,26 @@ td:has(.warning) {
   opacity: 1;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
   .review-plan {
     margin: 20px 16px;
+    max-width: calc(100% - 32px);
     overflow-x: auto;
+  }
+
+  .course-info-card {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .review-plan {
+    margin: 16px 12px;
+    max-width: calc(100% - 24px);
+  }
+
+  .course-info-stats {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -656,8 +786,10 @@ td:has(.warning) {
 
 .alerts-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   margin-bottom: 12px;
 }
 
@@ -766,10 +898,18 @@ td:has(.warning) {
   opacity: 0.5;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
   .at-risk-alerts {
     margin: 20px 16px;
+    max-width: calc(100% - 32px);
     overflow-x: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .at-risk-alerts {
+    margin: 16px 12px;
+    max-width: calc(100% - 24px);
   }
 }
 
@@ -787,8 +927,10 @@ td:has(.warning) {
 .add-students-search {
   width: 100%;
   margin-bottom: 12px;
-  padding: 8px 10px;
+  padding: 10px 14px;
   box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
 }
 
 .add-students td button.add-plan-button {
@@ -806,10 +948,18 @@ td:has(.warning) {
   background: var(--deep-teal);
 }
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
   .add-students {
     margin: 20px 16px;
+    max-width: calc(100% - 32px);
     overflow-x: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .add-students {
+    margin: 16px 12px;
+    max-width: calc(100% - 24px);
   }
 }
 
@@ -844,9 +994,23 @@ td:has(.warning) {
   opacity: 1;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
   .review-plan {
     margin: 20px 16px;
+    max-width: calc(100% - 32px);
     overflow-x: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .review-plan {
+    margin: 16px 12px;
+    max-width: calc(100% - 24px);
+  }
+
+  .review-plan th,
+  .review-plan td {
+    padding: 8px 10px;
+    font-size: 0.85rem;
   }
 }
