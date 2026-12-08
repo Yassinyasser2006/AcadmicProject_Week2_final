@@ -9,6 +9,7 @@ import User, {
 } from "./models/User.js";
 import { evaluateRisk } from "./models/riskRules.js";
 import Course from "./models/Course.js";
+import Review from "./models/Review.js";
 
 dotenv.config();
 
@@ -209,6 +210,23 @@ app.patch("/api/users/:id/picture", async (req, res) => {
     sendError(res, error, "Error saving profile picture.");
   }
 });
+app.get("/api/reviews/:studentId", async (req, res) => {
+  try {
+    const student = await User.findById(req.params.studentId);
+
+    if (!student) {
+      return res.status(404).json({ message: "Student not found." });
+    }
+
+    const reviews = await Review.find({
+      universityId: student.universityId,
+    }).sort({ date: -1 });
+
+    res.status(200).json({ reviews });
+  } catch (error) {
+    sendError(res, error, "Error fetching advising reviews.");
+  }
+});
 
 app.delete("/api/users/:id/picture", async (req, res) => {
   try {
@@ -226,7 +244,6 @@ app.delete("/api/users/:id/picture", async (req, res) => {
     sendError(res, error, "Error removing profile picture.");
   }
 });
-
 app.post("/api/reviews", async (req, res) => {
   try {
     const { studentId, review } = req.body;
@@ -251,22 +268,21 @@ app.post("/api/reviews", async (req, res) => {
       });
     }
 
-    if (student.studentReviews.length > 0) {
-      return res.status(409).json({
-        message: "You have already submitted your advising review.",
-        reviews: student.studentReviews.slice(0, 1),
-      });
-    }
+    const savedReview = await Review.create({
+  fullName: student.fullName,
+  universityId: student.universityId,
+  department: student.department || "",
+  review: review.trim(),
+  role: student.role,
+});
 
-    student.studentReviews.push({
-      review: review.trim(),
-    });
+    const reviews = await Review.find({
+      universityId: student.universityId,
+    }).sort({ date: -1 });
 
-    await student.save();
-
-    res.status(201).json({
+    return res.status(201).json({
       message: "Review submitted successfully.",
-      reviews: student.studentReviews.slice(0, 1),
+      reviews: [savedReview],
     });
   } catch (error) {
     sendError(res, error, "Server error while submitting review.");
@@ -1087,6 +1103,29 @@ async function migrateCourseRecords() {
   }
 }
 
+async function migrateReviewDetails() {
+  const students = await User.find(
+    {},
+    "fullName email universityId department assignedAdvisor",
+  ).lean();
+
+  for (const student of students) {
+    await Review.updateMany(
+      { universityId: student.universityId },
+      {
+        $set: {
+          studentId: student._id,
+          fullName: student.fullName,
+          email: student.email,
+          universityId: student.universityId,
+          department: student.department,
+          assignedAdvisor: student.assignedAdvisor,
+        },
+      },
+    );
+  }
+}
+
 async function startServer() {
   try {
     await mongoose.connect(process.env.MONGO_URI);
@@ -1099,6 +1138,7 @@ async function startServer() {
     }
 
     await migrateCourseRecords();
+    await migrateReviewDetails();
 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);

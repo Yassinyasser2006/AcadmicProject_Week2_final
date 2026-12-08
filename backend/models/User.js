@@ -92,21 +92,21 @@ const userSchema = new mongoose.Schema({
       },
     ],
   },
-  studentReviews: {
-    type: [
-      {
-        review: {
-          type: String,
-          required: true,
-        },
-        date: {
-          type: Date,
-          default: Date.now,
-        },
-      },
-    ],
-    default: [],
-  },
+  // studentReviews: {
+  //   type: [
+  //     {
+  //       review: {
+  //         type: String,
+  //         required: true,
+  //       },
+  //       date: {
+  //         type: Date,
+  //         default: Date.now,
+  //       },
+  //     },
+  //   ],
+  //   default: [],
+  // },
   registrationFinalized: {
     type: Boolean,
     default: false,

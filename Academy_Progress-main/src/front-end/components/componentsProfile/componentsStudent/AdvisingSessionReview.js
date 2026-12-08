@@ -7,12 +7,34 @@ function AdvisingSessionReview({ studentId }) {
   const [isSuccess, setIsSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    fetch(`http://localhost:5001/api/users/${studentId}`)
-      .then((res) => res.json())
-      .then((data) => setReviews((data.studentReviews || []).slice(0, 1)))
-      .catch(() => setReviews([]));
-  }, [studentId]);
+  // is removed
+  // useEffect(() => {
+  //   fetch(`http://localhost:5001/api/users/${studentId}`)
+  //     .then((res) => res.json())
+  //     .then((data) => setReviews((data.studentReviews || []).slice(0, 1)))
+  //     .catch(() => setReviews([]));
+  // }, [studentId]);
+
+// is added
+useEffect(() => {
+  const fetchReviews = async () => {
+    try {
+      const response = await fetch(
+        `http://localhost:5001/api/reviews/${studentId}`
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Could not load reviews.");
+      }
+      setReviews(data.reviews || []);
+    } catch (error) {
+      setMessage(error.message);
+    }
+  };
+
+  fetchReviews();
+}, [studentId]);
+
 
   async function handleSubmit() {
     setMessage('');
