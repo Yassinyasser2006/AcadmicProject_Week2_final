@@ -49,7 +49,7 @@ nav #createAccountNavBar[aria-current="page"],
 nav #profileNavBar[aria-current="page"],
 nav #coursesNavBar[aria-current="page"] {
   color: #5eead4;
-  
+  text-shadow: 0 0 5px #1a927a;
 }
 
 /* Hover */

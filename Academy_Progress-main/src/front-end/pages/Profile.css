@@ -693,14 +693,76 @@ td:has(.warning) {
   cursor: pointer;
 }
 
-.at-risk-alerts td button.add-plan-button:hover,
-.at-risk-alerts td button.remove-cart-button:hover {
+.at-risk-alerts td button.add-plan-button:hover {
   color: white;
   background: var(--deep-teal);
 }
 
+.at-risk-alerts td button.remove-cart-button,
+.review-plan td button.remove-cart-button {
+  color: red;
+  border-color: red;
+}
+
+.at-risk-alerts td button.remove-cart-button:hover,
+.review-plan td button.remove-cart-button:hover {
+  color: white;
+  background: red;
+}
+
+.academic-progress td button.add-plan-button:disabled,
+.academic-progress td button.add-plan-button:disabled:hover {
+  color: var(--deep-teal);
+  background: white;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.academic-progress td button.add-plan-button:not(:disabled):hover {
+  color: white;
+  background: var(--deep-teal);
+}
+
+.academic-progress td button.remove-cart-button {
+  color: red;
+  border-color: red;
+  cursor: pointer;
+}
+
+.academic-progress td button.remove-cart-button:disabled {
+  color: red;
+  border-color: red;
+  background: white;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.academic-progress td button.remove-cart-button:not(:disabled):hover {
+  color: white;
+  background: red;
+  opacity: 1;
+}
+
+.academic-progress td button.remove-cart-button:disabled:hover {
+  color: red;
+  background: white;
+}
+
 .at-risk-alerts td button:disabled {
   cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.at-risk-alerts td button.add-plan-button:disabled:hover {
+  color: var(--deep-teal);
+  background: white;
+  opacity: 0.5;
+}
+
+.at-risk-alerts td button.remove-cart-button:disabled:hover {
+  color: red;
+  border-color: red;
+  background: white;
   opacity: 0.5;
 }
 
