@@ -541,7 +541,9 @@ function Profile() {
           {activeCourse && (
             <CourseTable
               courseCode={activeCourse}
-              catalogCourse={catalog.find((course) => course.code === activeCourse)}
+              catalogCourse={catalog.find(
+                (course) => course.code === activeCourse
+              )}
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
             />

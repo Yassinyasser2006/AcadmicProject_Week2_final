@@ -28,56 +28,7 @@ body {
   line-height: 1.5;
 }
 
-/* 2. NAVBAR */
-
-nav {
-  display: flex;
-  top: 0;
-  position: sticky;
-  z-index: 1000;
-  align-items: center;
-  justify-content: space-between;
-  color: white;
-  background-color: #293033;
-  height: 60px;
-  border-bottom: solid #5eead4 4px;
-}
-nav h1 {
-  margin: 0;
-  padding-left: 10px;
-  min-width: 350px;
-}
-#navbarLinksContainer {
-  display: flex;
-  font-size: 20px;
-  align-items: center;
-  justify-content: space-around;
-  height: 50px;
-  width: 250px;
-}
-nav #profileNavBar {
-  color: #5eead4;
-  font-weight: bold;
-  text-decoration: none;
-}
-
-nav .createAccountNavBar {
-  color: rgb(182, 174, 174);
-  padding-left: 11px;
-  text-decoration: none;
-  font-size: 20px;
-  background: none;
-  border: none;
-  transition: 0.3s;
-  cursor: pointer;
-}
-
-nav #profileNavBar:hover,
-nav .createAccountNavBar:hover {
-  color: #5eead4;
-}
-
-/* 3. PROFILE */
+/* 2. PROFILE */
 .card {
   max-width: 1000px;
   margin: 28px auto;
@@ -193,7 +144,7 @@ nav .createAccountNavBar:hover {
   margin-top: 4px;
 }
 
-/* 4. ACADEMIC TABLES */
+/* 3. ACADEMIC TABLES */
 .academic-progress,
 .advising-session-review {
   max-width: 1000px;
@@ -256,7 +207,7 @@ td:has(.warning) {
   border: 1px solid var(--warning-text);
 }
 
-/* 5. INSTRUCTOR COURSES & ADVISOR STUDENTS */
+/* 4. INSTRUCTOR COURSES & ADVISOR STUDENTS */
 .select-courses,
 .selected-courses,
 .selected-students {
@@ -318,7 +269,7 @@ td:has(.warning) {
   cursor: pointer;
 }
 
-/* 6. MOBILE */
+/* 5. MOBILE */
 @media (max-width: 700px) {
   .navbar {
     flex-direction:row;
@@ -361,7 +312,7 @@ td:has(.warning) {
   overflow-x: auto;
 }
 }
-/* 7. COURSE TABLE */
+/* 6. COURSE TABLE */
 .course-table {
   max-width: 1000px;
   margin: 28px auto;
@@ -451,7 +402,7 @@ td:has(.warning) {
   font-weight: bold;
 }
 
-/*8. SEARCH BAR */
+/* 7. SEARCH BAR */
 
 .search-card {
   max-width: 650px;
@@ -535,7 +486,7 @@ td:has(.warning) {
   vertical-align: middle;
 }
 
-/* 9. DELETE COMPONENT */
+/* 8. DELETE COMPONENT */
 .delete-course-button {
   background: none;
   border: none;
@@ -562,7 +513,7 @@ td:has(.warning) {
 .academic-progress h3 {
   text-decoration:underline;
 }
-/* 10. COURSE CARD (shown when a course is clicked) */
+/* 9. COURSE CARD (shown when a course is clicked) */
 .course-link.active-link {
   font-weight: bold;
   text-decoration: underline;
@@ -646,7 +597,7 @@ td:has(.warning) {
   text-align: right;
 }
 
-/* 11. ADVISING REVIEW PLAN */
+/* 10. ADVISING REVIEW PLAN */
 .review-plan {
   max-width: 1000px;
   margin: 28px auto;
@@ -697,7 +648,7 @@ td:has(.warning) {
   }
 }
 
-/* 12. AT-RISK ALERTS */
+/* 11. AT-RISK ALERTS */
 .at-risk-alerts {
   max-width: 1000px;
   margin: 28px auto;
@@ -742,14 +693,76 @@ td:has(.warning) {
   cursor: pointer;
 }
 
-.at-risk-alerts td button.add-plan-button:hover,
-.at-risk-alerts td button.remove-cart-button:hover {
+.at-risk-alerts td button.add-plan-button:hover {
   color: white;
   background: var(--deep-teal);
 }
 
+.at-risk-alerts td button.remove-cart-button,
+.review-plan td button.remove-cart-button {
+  color: red;
+  border-color: red;
+}
+
+.at-risk-alerts td button.remove-cart-button:hover,
+.review-plan td button.remove-cart-button:hover {
+  color: white;
+  background: red;
+}
+
+.academic-progress td button.add-plan-button:disabled,
+.academic-progress td button.add-plan-button:disabled:hover {
+  color: var(--deep-teal);
+  background: white;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.academic-progress td button.add-plan-button:not(:disabled):hover {
+  color: white;
+  background: var(--deep-teal);
+}
+
+.academic-progress td button.remove-cart-button {
+  color: red;
+  border-color: red;
+  cursor: pointer;
+}
+
+.academic-progress td button.remove-cart-button:disabled {
+  color: red;
+  border-color: red;
+  background: white;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.academic-progress td button.remove-cart-button:not(:disabled):hover {
+  color: white;
+  background: red;
+  opacity: 1;
+}
+
+.academic-progress td button.remove-cart-button:disabled:hover {
+  color: red;
+  background: white;
+}
+
 .at-risk-alerts td button:disabled {
   cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.at-risk-alerts td button.add-plan-button:disabled:hover {
+  color: var(--deep-teal);
+  background: white;
+  opacity: 0.5;
+}
+
+.at-risk-alerts td button.remove-cart-button:disabled:hover {
+  color: red;
+  border-color: red;
+  background: white;
   opacity: 0.5;
 }
 
@@ -760,7 +773,7 @@ td:has(.warning) {
   }
 }
 
-/* 13. ADD STUDENTS (advisor) */
+/* 12. ADD STUDENTS (advisor) */
 .add-students {
   max-width: 500px;
   margin: 28px auto;

@@ -1,0 +1,112 @@
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: white;
+  background-color: #293033;
+  height: 60px;
+  border-bottom: solid #5eead4 4px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+body {
+  padding-top: 64px;
+}
+
+nav h1 {
+  margin: 0;
+  padding-left: 10px;
+  min-width: 350px;
+}
+
+#navbarLinksContainer {
+  display: flex;
+  font-size: 20px;
+  align-items: center;
+  justify-content: space-around;
+  height: 50px;
+  width: 250px;
+}
+
+/* Login, Register and Authenticated links */
+
+nav #signInNavBar,
+nav #profileNavBar,
+nav #coursesNavBar,
+nav #createAccountNavBar {
+  color: rgb(182, 174, 174);
+  text-decoration: none;
+  transition: 0.3s;
+  font-weight:600;
+}
+
+/* Active page */
+
+nav #signInNavBar[aria-current="page"],
+nav #createAccountNavBar[aria-current="page"],
+nav #profileNavBar[aria-current="page"],
+nav #coursesNavBar[aria-current="page"] {
+  color: #5eead4;
+  text-shadow: 0 0 5px #1a927a;
+}
+
+/* Hover */
+
+nav #signInNavBar:hover,
+nav #profileNavBar:hover,
+nav #coursesNavBar:hover,
+nav #createAccountNavBar:hover {
+  color: #5eead4;
+}
+
+/* Sign out button */
+
+nav .createAccountNavBar {
+  color: rgb(182, 174, 174);
+  padding-left: 11px;
+  text-decoration: none;
+  font-weight:600;
+  font-size: 20px;
+  background: none;
+  border: none;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+nav .createAccountNavBar:hover {
+  color: #5eead4;
+}
+
+/* Courses page needs more room for its links */
+
+#navbarLinksContainer:has(#coursesNavBar) {
+  width: 300px;
+}
+
+nav.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: white;
+  background-color: #293033;
+  height: 60px;
+  border-bottom: solid #5eead4 4px;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+
+  transition: transform 0.3s ease-in-out;
+}
+
+nav.navbar.visible {
+  transform: translateY(0);
+}
+
+nav.navbar.hidden {
+  transform: translateY(-100%);
+}

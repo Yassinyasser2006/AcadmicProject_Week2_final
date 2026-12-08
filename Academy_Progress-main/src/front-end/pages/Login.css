@@ -1,46 +1,8 @@
-html {
-  scroll-behavior: none;
-}
 body {
   background-color: #f8fafc;
   margin: 0px;
 }
-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: white;
-  background-color: #293033;
-  height: 60px;
-  border-bottom: solid #5eead4 4px;
-}
-nav h1 {
-  margin: 0;
-  padding-left: 10px;
-  min-width: 350px;
-}
-#navbarLinksContainer {
-  display: flex;
-  font-size: 20px;
-  align-items: center;
-  justify-content: space-around;
-  height: 50px;
-  width: 250px;
-}
-nav #signInNavBar {
-  color: #5eead4;
-  font-weight: bold;
-  text-decoration: none;
-}
-nav #craeteAccountNavBar {
-  color: rgb(182, 174, 174);
-  padding-left: 11px;
-  text-decoration: none;
-  transition: 0.3s;
-}
-nav #craeteAccountNavBar:hover {
-  color: #5eead4;
-}
+
 main {
   margin-top: auto;
   display: flex;
