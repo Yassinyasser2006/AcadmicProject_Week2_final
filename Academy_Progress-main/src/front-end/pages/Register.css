@@ -145,25 +145,7 @@ html {
 #loginFromHereLink:hover {
   color: #10b7a9;
 }
-/* 6. LOGIN LINK 
 
-.login-link {
-  margin: 5px 0 0;
-  text-align: center;
-  color: #64748b;
-  font-size: 14px;
-}
-
-.login-link a {
-  color: #0d9488;
-  font-weight: bold;
-  text-decoration: none;
-}
-
-.login-link a:hover {
-  text-decoration: underline;
-}
-*/
 /* 7. RESPONSIVE DESIGN */
 
 @media (max-width: 600px) {
