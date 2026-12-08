@@ -1,21 +1,37 @@
 import Navbar from '../components/Navbar';
-import { Link } from 'react-router-dom';
-import { useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import './Home.css';
+
 export default function Home() {
+  const navigate = useNavigate();
+  const [savedUser, setSavedUser] = useState(() =>
+    JSON.parse(localStorage.getItem('currentUser') || 'null')
+  );
+
   useEffect(() => {
     document.title = 'Home - Faculty of Science';
   }, []);
-  const savedUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+  const handleSignOut = () => {
+    localStorage.removeItem('currentUser');
+    setSavedUser(null);
+    navigate('/Home');
+  };
 
   return (
     <>
-      <Navbar />
+      <Navbar
+        variant={savedUser ? 'home' : 'home-normal'}
+        onSignOut={handleSignOut}
+      />
+
       <div id="main">
         <h1 id="welcomeToHeader">Welcome to</h1>
         <h1 id="facultyHeader">Faculty</h1>
         <h1 id="ofHeader">of</h1>
         <h1 id="scienceHeader">Science</h1>
+
         <div id="linksContainer">
           {savedUser ? (
             <>

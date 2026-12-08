@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import './Navbar.css';
 
-function Navbar({ variant = 'home', onSignOut }) {
-    const [visible, setVisible] = useState(true);
-    const location = useLocation();
-    const isHome = location.pathname.toLowerCase() === '/home';
+function Navbar({ variant = 'home-normal', onSignOut }) {
+  const [visible, setVisible] = useState(true);
+  const location = useLocation();
+  const isHome = location.pathname.toLowerCase() === '/home';
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
@@ -33,9 +33,16 @@ function Navbar({ variant = 'home', onSignOut }) {
 
   return (
     <nav className={isHome || visible ? 'navbar visible' : 'navbar hidden'}>
-      <h1>Faculty of Science</h1>
+      <NavLink to="/Home" className="navbarTitle">
+        <h1>Faculty of Science</h1>
+      </NavLink>
 
       <div id="navbarLinksContainer">
+        {variant === 'home' && (
+            <button className="signOutButton" onClick={onSignOut}>
+              Sign out
+            </button>
+        )}
         {variant === 'login' && (
           <>
             <NavLink id="signInNavBar" to="/login">
@@ -66,7 +73,7 @@ function Navbar({ variant = 'home', onSignOut }) {
             <NavLink id="coursesNavBar" to="/courses">
               Courses
             </NavLink>
-            <button className="createAccountNavBar" onClick={onSignOut}>
+            <button className="signOutButton" onClick={onSignOut}>
               Sign out
             </button>
           </>

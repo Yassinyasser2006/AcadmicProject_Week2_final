@@ -21,6 +21,11 @@ nav h1 {
   min-width: 350px;
 }
 
+.navbarTitle {
+  text-decoration: none;
+  color: white;
+}
+
 #navbarLinksContainer {
   display: flex;
   font-size: 20px;
@@ -36,18 +41,18 @@ nav #signInNavBar,
 nav #profileNavBar,
 nav #coursesNavBar,
 nav #createAccountNavBar {
-  color: rgb(182, 174, 174);
+  color: rgb(238, 230, 230);
   text-decoration: none;
   transition: 0.3s;
-  font-weight:600;
+  font-weight: 600;
 }
 
 /* Active page */
 
-nav #signInNavBar[aria-current="page"],
-nav #createAccountNavBar[aria-current="page"],
-nav #profileNavBar[aria-current="page"],
-nav #coursesNavBar[aria-current="page"] {
+nav #signInNavBar[aria-current='page'],
+nav #createAccountNavBar[aria-current='page'],
+nav #profileNavBar[aria-current='page'],
+nav #coursesNavBar[aria-current='page'] {
   color: #5eead4;
   text-shadow: 0 0 5px #1a927a;
 }
@@ -58,24 +63,6 @@ nav #signInNavBar:hover,
 nav #profileNavBar:hover,
 nav #coursesNavBar:hover,
 nav #createAccountNavBar:hover {
-  color: #5eead4;
-}
-
-/* Sign out button */
-
-nav .createAccountNavBar {
-  color: rgb(182, 174, 174);
-  padding-left: 11px;
-  text-decoration: none;
-  font-weight:600;
-  font-size: 20px;
-  background: none;
-  border: none;
-  transition: 0.3s;
-  cursor: pointer;
-}
-
-nav .createAccountNavBar:hover {
   color: #5eead4;
 }
 
@@ -109,4 +96,33 @@ nav.navbar.visible {
 
 nav.navbar.hidden {
   transform: translateY(-100%);
+}
+
+/* Sign out button */
+
+.signOutButton {
+  color: rgb(238, 230, 230);
+  padding: 0px;
+  margin: 0px;
+  text-decoration: none;
+  font-weight: 550;
+  font-size: 20px;
+  background: none;
+  border: none;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.signOutButton:hover {
+  color: #5eead4;
+}
+
+@media (min-width: 768px) and (hover: hover) {
+  .signOutButton:hover,
+  nav #signInNavBar:hover,
+  nav #profileNavBar:hover,
+  nav #coursesNavBar:hover,
+  nav #createAccountNavBar:hover {
+    transform: scale(1.08);
+  }
 }

@@ -66,9 +66,9 @@
 .danger-button {
   padding: 8px 16px;
   font-size: 1rem;
-  color: var(--warning-text);
-  background: var(--warning-bg);
-  border: 1px solid var(--warning-text);
+  color: red;
+  background: rgb(255, 215, 215);
+  border: 1px solid red;
   border-radius: 5px;
   font-weight: bold;
   cursor: pointer;
@@ -77,7 +77,7 @@
 .remove-cart-button:hover,
 .danger-button:hover {
   color: white;
-  background: var(--warning-text);
+  background: rgb(249, 31, 31);
 }
 
 .finalize-register:disabled {
