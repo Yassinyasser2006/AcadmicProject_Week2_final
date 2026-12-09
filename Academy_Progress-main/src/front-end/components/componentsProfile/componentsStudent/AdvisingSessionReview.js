@@ -7,34 +7,24 @@ function AdvisingSessionReview({ studentId }) {
   const [isSuccess, setIsSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // is removed
-  // useEffect(() => {
-  //   fetch(`https://acadmic-project-week2-final.vercel.app/api/users/${studentId}`)
-  //     .then((res) => res.json())
-  //     .then((data) => setReviews((data.studentReviews || []).slice(0, 1)))
-  //     .catch(() => setReviews([]));
-  // }, [studentId]);
-
-// is added
-useEffect(() => {
-  const fetchReviews = async () => {
-    try {
-      const response = await fetch(
-        `https://acadmic-project-week2-final.vercel.app/api/reviews/${studentId}`
-      );
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "Could not load reviews.");
+  useEffect(() => {
+    const fetchReviews = async () => {
+      try {
+        const response = await fetch(
+          `https://acadmic-project-week2-final.vercel.app/api/reviews/${studentId}`
+        );
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.message || "Could not load reviews.");
+        }
+        setReviews(data.reviews || []);
+      } catch (error) {
+        setMessage(error.message);
       }
-      setReviews(data.reviews || []);
-    } catch (error) {
-      setMessage(error.message);
-    }
-  };
+    };
 
-  fetchReviews();
-}, [studentId]);
-
+    fetchReviews();
+  }, [studentId]);
 
   async function handleSubmit() {
     setMessage('');

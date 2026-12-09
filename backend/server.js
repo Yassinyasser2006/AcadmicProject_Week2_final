@@ -2,6 +2,7 @@ import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
+import dns from "node:dns";
 import User, {
   DEFAULT_ATTENDANCE,
   DEFAULT_GRADE,
@@ -10,17 +11,14 @@ import User, {
 import { evaluateRisk } from "./models/riskRules.js";
 import Course from "./models/Course.js";
 import Review from "./models/Review.js";
+import AdviserReview from "./models/AdviserReview.js";
 
 dotenv.config();
 
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
+
 const app = express();
 const PORT = process.env.PORT || 5001;
-
-import dns from 'node:dns';
-// Local-only DNS workaround (not needed on Vercel)
-if (!process.env.VERCEL) {
-  dns.setServers(['1.1.1.1', '8.8.8.8']);
-}
 
 app.use(cors());
 app.use(express.json({ limit: "3mb" }));
@@ -33,6 +31,57 @@ const defaultCourses = [
   { code: "MATH201", name: "Linear Algebra" },
   { code: "PHYS101", name: "General Physics" },
 ];
+
+let ready = null;
+
+async function prepare() {
+  await mongoose.connect(process.env.MONGO_URI);
+
+  const courseCount = await Course.countDocuments();
+  if (courseCount === 0) {
+    await Course.insertMany(defaultCourses);
+  }
+
+  await migrateCourseRecords();
+  await migrateReviewDetails();
+}
+
+app.use(async (req, res, next) => {
+  try {
+    if (!ready) ready = prepare();
+    await ready;
+    next();
+  } catch (error) {
+    ready = null;
+    console.error("Database connection failed:", error.message);
+    res.status(500).json({ message: "Database connection failed" });
+  }
+});
+
+app.get("/", (req, res) => {
+  res.send("Backend is running");
+});
+
+async function attachCourseReviews(courses) {
+  const courseCodes = courses.map((course) => course.code);
+  const reviews = await AdviserReview.find({
+    courseCode: { $in: courseCodes },
+  })
+    .sort({ date: 1 })
+    .lean();
+  const reviewsByCourseCode = new Map();
+
+  reviews.forEach((review) => {
+    const courseReviews = reviewsByCourseCode.get(review.courseCode) || [];
+    courseReviews.push(review);
+    reviewsByCourseCode.set(review.courseCode, courseReviews);
+  });
+
+  return courses.map((course) => ({
+    ...course,
+    reviews: reviewsByCourseCode.get(course.code) || [],
+  }));
+}
 
 function sendError(res, error, message) {
   if (error.name === "CastError") {
@@ -60,48 +109,12 @@ async function findInstructor(userId) {
   return user;
 }
 
-// ---------- Database Connection (cached for serverless) ----------
-let connectionPromise = null;
-
-async function connectDB() {
-  if (mongoose.connection.readyState === 1) return;
-
-  if (!connectionPromise) {
-    connectionPromise = (async () => {
-      if (!process.env.MONGO_URI) {
-        throw new Error("MONGO_URI is not defined in environment variables.");
-      }
-
-      await mongoose.connect(process.env.MONGO_URI);
-      console.log("MongoDB connected");
-
-      const courseCount = await Course.countDocuments();
-      if (courseCount === 0) {
-        await Course.insertMany(defaultCourses);
-        console.log("Default courses added");
-      }
-
-      await migrateCourseRecords();
-      await migrateReviewDetails();
-    })().catch((error) => {
-      connectionPromise = null; // allow retry on the next request
-      throw error;
-    });
-  }
-
-  await connectionPromise;
+async function findAdvisor(userId) {
+  if (!userId) return null;
+  const user = await User.findById(userId);
+  if (!user || user.role !== "Advisor") return null;
+  return user;
 }
-
-// Make sure the database is connected before any route runs
-app.use(async (req, res, next) => {
-  try {
-    await connectDB();
-    next();
-  } catch (error) {
-    console.error("Database connection failed:", error.message);
-    res.status(500).json({ message: "Database connection failed." });
-  }
-});
 
 app.post("/api/register", async (req, res) => {
   try {
@@ -180,36 +193,54 @@ app.get("/api/users", async (req, res) => {
   }
 });
 
-const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
 app.patch("/api/users/:id/profile", async (req, res) => {
   try {
-    const { name, email, department } = req.body;
+    const { fullName, email, department } = req.body;
 
-    if (!name || !name.trim()) {
-      return res.status(400).json({ message: "Name cannot be empty." });
+    if (!fullName || !fullName.trim()) {
+      return res.status(400).json({ message: "Full name cannot be empty." });
     }
-    if (!email || !EMAIL_REGEX.test(email.trim())) {
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       return res.status(400).json({ message: "Please enter a valid email address." });
     }
 
     const user = await User.findById(req.params.id);
+
     if (!user) {
       return res.status(404).json({ message: "User not found." });
     }
 
-    user.fullName = name.trim();
-    user.email = email.trim();
-    user.department = (department || "").trim();
+    const nextEmail = email.trim();
+    const emailTaken = await User.findOne({
+      email: nextEmail,
+      _id: { $ne: user._id },
+    });
+
+    if (emailTaken) {
+      return res.status(409).json({ message: "Email is already in use." });
+    }
+
+    const previousName = user.fullName;
+
+    user.fullName = fullName.trim();
+    user.email = nextEmail;
+    user.department = department ? department.trim() : "";
+
     await user.save();
 
-    res.status(200).json({ message: "Profile saved successfully." });
-  } catch (error) {
-    if (error.code === 11000) {
-      return res
-        .status(409)
-        .json({ message: "This email is already used by another user." });
+    if (user.role === "Advisor" && previousName !== user.fullName) {
+      await User.updateMany(
+        { role: "Student", assignedAdvisor: previousName },
+        { assignedAdvisor: user.fullName },
+      );
     }
+
+    const userData = user.toObject();
+    delete userData.password;
+
+    res.status(200).json(userData);
+  } catch (error) {
     sendError(res, error, "Error saving profile.");
   }
 });
@@ -238,62 +269,6 @@ app.patch("/api/users/:id/picture", async (req, res) => {
     sendError(res, error, "Error saving profile picture.");
   }
 });
-app.patch("/api/users/:id/fullName", async(req, res) => {
-  try {const user =await User.findById(req.params.id);
-    if (!user) {
-      return res.status(404).json({ message: "User not found." });
-    }
-  
-    user.fullName=fullName.trim();
-    await user.save();
-    res.status(200).json({ message: "Full name updated successfully." });
-  } catch (error) {
-    sendError(res, error, "Error updating full name.");
-  }
-});
-app.patch("/api/users/:id/department", async(req, res) => {
-  try {const user =await User.findById(req.params.id);
-    if (!user) {
-      return res.status(404).json({ message: "User not found." });
-    }
-  
-    user.department=department.trim();
-    await user.save();
-    res.status(200).json({ message: "Department updated successfully." });
-  } catch (error) {
-    sendError(res, error, "Error updating department.");
-  }
-});
-app.patch("/api/users/:id/email", async(req, res) => {  
-try {const user =await User.findById(req.params.id);
-    if (!user) {
-      return res.status(404).json({ message: "User not found." });
-    }
-  
-    user.email=email.trim();
-    await user.save();
-    res.status(200).json({ message: "Email updated successfully." });
-  } catch (error) {
-    sendError(res, error, "Error updating email.");
-  }
-});
-app.get("/api/reviews/:studentId", async (req, res) => {
-  try {
-    const student = await User.findById(req.params.studentId);
-
-    if (!student) {
-      return res.status(404).json({ message: "Student not found." });
-    }
-
-    const reviews = await Review.find({
-      universityId: student.universityId,
-    }).sort({ date: -1 });
-
-    res.status(200).json({ reviews });
-  } catch (error) {
-    sendError(res, error, "Error fetching advising reviews.");
-  }
-});
 
 app.delete("/api/users/:id/picture", async (req, res) => {
   try {
@@ -311,6 +286,76 @@ app.delete("/api/users/:id/picture", async (req, res) => {
     sendError(res, error, "Error removing profile picture.");
   }
 });
+
+app.get("/api/reviews/:studentId", async (req, res) => {
+  try {
+    const student = await User.findById(req.params.studentId);
+    if (!student) {
+      return res.status(404).json({ message: "Student not found." });
+    }
+
+    const reviews = await Review.find({
+      universityId: student.universityId,
+    }).sort({ date: -1 });
+
+    res.status(200).json({ reviews });
+  } catch (error) {
+    sendError(res, error, "Error fetching advising reviews.");
+  }
+});
+
+app.get("/api/adviser-reviews/:studentId", async (req, res) => {
+  try {
+    const reviews = await AdviserReview.find({
+      studentId: req.params.studentId,
+      $or: [{ reviewType: "adviser" }, { reviewType: { $exists: false } }],
+    }).sort({ date: -1 });
+
+    res.status(200).json({ reviews });
+  } catch (error) {
+    sendError(res, error, "Error fetching adviser reviews.");
+  }
+});
+
+app.post("/api/adviser-reviews", async (req, res) => {
+  try {
+    const { studentId, subject, review } = req.body;
+
+    if (!subject?.trim() || !review?.trim()) {
+      return res.status(400).json({
+        message: "Subject and review are required.",
+      });
+    }
+
+    const student = await User.findById(studentId);
+
+    if (!student || student.role !== "Student") {
+      return res.status(404).json({ message: "Student not found." });
+    }
+
+    const adviserName = student.assignedAdvisor;
+    if (!adviserName || adviserName === "Not assigned") {
+      return res.status(400).json({
+        message: "This student has no assigned adviser.",
+      });
+    }
+
+    const savedReview = await AdviserReview.create({
+      reviewType: "adviser",
+      studentId: student._id,
+      studentName: student.fullName,
+      universityId: student.universityId,
+      adviserName,
+      subject: subject.trim(),
+      review: review.trim(),
+    });
+
+    res.status(201).json({ review: savedReview });
+  } catch (error) {
+    sendError(res, error, "Error submitting adviser review.");
+  }
+});
+
 app.post("/api/reviews", async (req, res) => {
   try {
     const { studentId, review } = req.body;
@@ -336,16 +381,11 @@ app.post("/api/reviews", async (req, res) => {
     }
 
     const savedReview = await Review.create({
-  fullName: student.fullName,
-  universityId: student.universityId,
-  department: student.department || "",
-  review: review.trim(),
-  role: student.role,
-});
-
-    const reviews = await Review.find({
+      fullName: student.fullName,
       universityId: student.universityId,
-    }).sort({ date: -1 });
+      assignedAdvisor: student.assignedAdvisor || "Not assigned",
+      review: review.trim(),
+    });
 
     return res.status(201).json({
       message: "Review submitted successfully.",
@@ -429,8 +469,8 @@ app.get("/api/test", (req, res) => {
 
 app.get("/api/courses", async (req, res) => {
   try {
-    const courses = await Course.find().sort({ code: 1 });
-    res.status(200).json(courses);
+    const courses = await Course.find().sort({ code: 1 }).lean();
+    res.status(200).json(await attachCourseReviews(courses));
   } catch (error) {
     sendError(res, error, "Error fetching courses.");
   }
@@ -438,13 +478,14 @@ app.get("/api/courses", async (req, res) => {
 
 app.get("/api/courses/:id", async (req, res) => {
   try {
-    const course = await Course.findById(req.params.id);
+    const course = await Course.findById(req.params.id).lean();
 
     if (!course) {
       return res.status(404).json({ message: "Course not found." });
     }
 
-    res.status(200).json(course);
+    const [courseWithReviews] = await attachCourseReviews([course]);
+    res.status(200).json(courseWithReviews);
   } catch (error) {
     sendError(res, error, "Error fetching course.");
   }
@@ -528,7 +569,6 @@ app.put("/api/courses/:id", async (req, res) => {
 
     await course.save();
 
-    // keep the name stored on every student's course record in sync
     await User.updateMany(
       { "courses.course": course.code },
       { $set: { "courses.$[record].name": course.name } },
@@ -556,6 +596,7 @@ app.delete("/api/courses/:id", async (req, res) => {
     }
 
     await Course.findByIdAndDelete(req.params.id);
+    await AdviserReview.deleteMany({ courseCode: course.code });
 
     await User.updateMany(
       {},
@@ -606,24 +647,32 @@ app.post("/api/courses/:id/reviews", async (req, res) => {
       return res.status(400).json({ message: "Comment must be 500 characters or less." });
     }
 
-    const oldReview = course.reviews.find((item) => item.userId === String(user._id));
+    const reviewFields = {
+      studentName: user.fullName,
+      universityId: user.universityId,
+      courseCode: course.code,
+      courseName: course.name,
+      rating: stars,
+      courseReview: cleanComment,
+      date: new Date(),
+    };
+    let savedCourseReview = await AdviserReview.findOne({
+      universityId: user.universityId,
+      courseCode: course.code,
+    });
 
-    if (oldReview) {
-      oldReview.rating = stars;
-      oldReview.comment = cleanComment;
-      oldReview.date = new Date();
+    if (savedCourseReview) {
+      Object.assign(savedCourseReview, reviewFields);
     } else {
-      course.reviews.push({
-        userId: String(user._id),
-        userName: user.fullName,
-        rating: stars,
-        comment: cleanComment,
+      savedCourseReview = new AdviserReview({
+        ...reviewFields,
       });
     }
 
-    await course.save();
+    await savedCourseReview.save();
 
-    res.status(201).json(course);
+    const [courseWithReviews] = await attachCourseReviews([course.toObject()]);
+    res.status(201).json(courseWithReviews);
   } catch (error) {
     sendError(res, error, "Error submitting review.");
   }
@@ -828,18 +877,6 @@ app.patch("/api/users/:id/student-selection", async (req, res) => {
   }
 });
 
-// ---------- Advising review plan (advisors) ----------
-// An advisor collects at-risk courses of their students into one review plan,
-// can remove courses, and then finalizes the plan.
-
-async function findAdvisor(userId) {
-  if (!userId) return null;
-  const user = await User.findById(userId);
-  if (!user || user.role !== "Advisor") return null;
-  return user;
-}
-
-// All at-risk courses of the advisor's students, combined in one list.
 app.get("/api/users/:id/at-risk-alerts", async (req, res) => {
   try {
     const advisor = await findAdvisor(req.params.id);
@@ -1036,7 +1073,6 @@ app.patch("/api/users/:id/review-plan/reopen", async (req, res) => {
   }
 });
 
-// ---------- Manage an advisor's students after selection is finalized ----------
 app.post("/api/users/:id/students", async (req, res) => {
   try {
     const advisor = await findAdvisor(req.params.id);
@@ -1095,14 +1131,12 @@ app.delete("/api/users/:id/students/:studentId", async (req, res) => {
       (id) => id !== studentId,
     );
 
-    // their courses can no longer be in this advisor's review plan
     advisor.reviewPlan = advisor.reviewPlan.filter(
       (item) => item.student !== studentId,
     );
 
     await advisor.save();
 
-    // free the student so they can be assigned again; their data is not touched
     await User.updateOne(
       { _id: studentId, role: "Student", assignedAdvisor: advisor.fullName },
       { assignedAdvisor: "Not assigned" },
@@ -1118,9 +1152,6 @@ app.delete("/api/users/:id/students/:studentId", async (req, res) => {
   }
 });
 
-// Non-destructive migration: only fills in fields that are missing or empty on
-// existing course records. Existing attendance, grades and plans are never changed,
-// and no document or course record is removed.
 async function migrateCourseRecords() {
   const catalog = await Course.find().lean();
   const nameByCode = new Map(catalog.map((c) => [c.code, c.name]));
@@ -1149,7 +1180,6 @@ async function migrateCourseRecords() {
       fill("plan", DEFAULT_PLAN);
       fill("status", "On Track");
 
-      // status is derived from the risk rules, so keep it in sync
       const status = evaluateRisk(next).atRisk ? "Warning" : "On Track";
       if (next.status !== status) {
         next.status = status;
@@ -1193,18 +1223,10 @@ async function migrateReviewDetails() {
   }
 }
 
-// Run listen locally only; on Vercel we export the app instead
 if (!process.env.VERCEL) {
-  connectDB()
-    .then(() => {
-      app.listen(PORT, () => {
-        console.log(`Server running on port ${PORT}`);
-      });
-    })
-    .catch((error) => {
-      console.error("Database connection failed:", error.message);
-      process.exit(1);
-    });
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
 }
 
 export default app;

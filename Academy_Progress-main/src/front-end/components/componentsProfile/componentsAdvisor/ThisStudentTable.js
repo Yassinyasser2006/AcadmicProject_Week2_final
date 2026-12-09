@@ -11,15 +11,57 @@ function ThisStudentTable({
   onTogglePlan,
 }) {
   const [courses, setCourses] = useState([]);
+  const [studentReviews, setStudentReviews] = useState([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [reviewError, setReviewError] = useState('');
   const [editingCell, setEditingCell] = useState(null);
   const [editValue, setEditValue] = useState('');
   const [saving, setSaving] = useState(false);
+  const studentId = student?._id;
 
   useEffect(() => {
     setCourses(student?.courses || []);
   }, [student]);
 
+  useEffect(() => {
+    let isCurrent = true;
+
+    setStudentReviews([]);
+    setReviewError('');
+
+    if (!studentId) {
+      setReviewsLoading(false);
+      return () => {
+        isCurrent = false;
+      };
+    }
+
+    setReviewsLoading(true);
+    fetch(`https://acadmic-project-week2-final.vercel.app/api/reviews/${encodeURIComponent(studentId)}`)
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.message || 'Could not load student reviews.');
+        }
+        return data;
+      })
+      .then((data) => {
+        if (isCurrent) setStudentReviews(data.reviews || []);
+      })
+      .catch((error) => {
+        if (isCurrent) setReviewError(error.message);
+      })
+      .finally(() => {
+        if (isCurrent) setReviewsLoading(false);
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [studentId]);
+
   const selectedCourses = student?.selectedCourses || [];
+  const firstReview = studentReviews[studentReviews.length - 1];
 
   const displayedCourses = courses.filter((course) => {
     const isSelected = selectedCourses.includes(course.course);
@@ -198,14 +240,16 @@ function ThisStudentTable({
           )}
         </section>
 
-        {(student?.studentReviews || []).length > 0 && (
+        {reviewsLoading && <p>Loading advising review...</p>}
+        {reviewError && <p className="error-message">{reviewError}</p>}
+        {firstReview && (
           <div className="review-history">
             <h4>Student advising review (first review submitted):</h4>
             <ul>
               <li>
-                <p>{student.studentReviews[0].review}</p>
+                <p>{firstReview.review}</p>
                 <small>
-                  {new Date(student.studentReviews[0].date).toLocaleDateString()}
+                  {new Date(firstReview.date).toLocaleDateString()}
                 </small>
               </li>
             </ul>

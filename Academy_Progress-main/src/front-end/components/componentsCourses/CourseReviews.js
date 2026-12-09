@@ -2,10 +2,14 @@ import { useState } from 'react';
 import { getAverageRating, getStars } from './courseHelpers';
 
 function CourseReviews({ course, user, onCourseUpdated }) {
-  const myReview = course.reviews.find((item) => item.userId === user._id);
+  const myReview = course.reviews.find(
+    (item) => item.universityId === user.universityId
+  );
 
   const [rating, setRating] = useState(myReview ? myReview.rating : 5);
-  const [comment, setComment] = useState(myReview ? myReview.comment : '');
+  const [comment, setComment] = useState(
+    myReview ? myReview.courseReview : ''
+  );
   const [message, setMessage] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -106,9 +110,9 @@ function CourseReviews({ course, user, onCourseUpdated }) {
         <ul className="review-list">
           {[...course.reviews].reverse().map((item) => (
             <li key={item._id}>
-              <strong>{item.userName}</strong>
+              <strong>{item.studentName}</strong>
               <span className="stars">{getStars(item.rating)}</span>
-              {item.comment && <p>{item.comment}</p>}
+              {item.courseReview && <p>{item.courseReview}</p>}
               <small>{new Date(item.date).toLocaleDateString()}</small>
             </li>
           ))}

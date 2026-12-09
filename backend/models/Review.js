@@ -16,15 +16,14 @@ const reviewSchema = new mongoose.Schema({
     required: true,
     trim: true,
   },
-  role: {
+  assignedAdvisor: {
     type: String,
-    enum: ["Student", "Advisor", "Instructor"],
-    default: "Student",
+    default: "Not assigned",
   },
   date: {
     type: Date,
     default: Date.now,
   },
-});
+}, { versionKey: false });
 
-export default mongoose.model("Review", reviewSchema, "reviews");
+export default mongoose.model("Review", reviewSchema, "adviser-reviews");

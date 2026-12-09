@@ -81,32 +81,6 @@ const userSchema = new mongoose.Schema({
     type: [courseRecordSchema],
     default: [],
   },
-  advisingReviews: {
-    type: Array,
-    default: [
-      {
-        date: "2024-01-15",
-        advisor: "Alaa Mohammed",
-        summary:
-          "Focus on improving understanding of the material and seek help when needed.",
-      },
-    ],
-  },
-  // studentReviews: {
-  //   type: [
-  //     {
-  //       review: {
-  //         type: String,
-  //         required: true,
-  //       },
-  //       date: {
-  //         type: Date,
-  //         default: Date.now,
-  //       },
-  //     },
-  //   ],
-  //   default: [],
-  // },
   registrationFinalized: {
     type: Boolean,
     default: false,

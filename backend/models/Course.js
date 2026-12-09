@@ -13,29 +13,6 @@ const courseSchema = new mongoose.Schema({
     required: true,
     trim: true,
   },
-  reviews: {
-    type: [
-      {
-        userId: String,
-        userName: String,
-        rating: {
-          type: Number,
-          required: true,
-          min: 1,
-          max: 5,
-        },
-        comment: {
-          type: String,
-          default: "",
-        },
-        date: {
-          type: Date,
-          default: Date.now,
-        },
-      },
-    ],
-    default: [],
-  },
-});
+}, { versionKey: false });
 
 export default mongoose.model("Course", courseSchema);

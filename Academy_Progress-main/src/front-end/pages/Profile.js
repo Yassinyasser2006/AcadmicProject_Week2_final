@@ -200,41 +200,66 @@ function Profile() {
   }
 
   async function handleSaveProfile({ name, email, department }) {
-  const response = await fetch(
-    `https://acadmic-project-week2-final.vercel.app/api/users/${user._id}/profile`,
-    {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, department }),
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.message || 'Could not save the profile.');
-  }
-
-  setUser((previousUser) => ({
-    ...previousUser,
-    name,
-    email,
-    department,
-  }));
-
-  const savedUser = localStorage.getItem('currentUser');
-  if (!savedUser) return;
-
-  try {
-    const parsedUser = JSON.parse(savedUser);
-    localStorage.setItem(
-      'currentUser',
-      JSON.stringify({ ...parsedUser, fullName: name, email, department })
+    const response = await fetch(
+      `https://acadmic-project-week2-final.vercel.app/api/users/${user._id}/profile`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ fullName: name, email, department }),
+      }
     );
-  } catch {
-    /* ignore */
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Could not save your profile.');
+    }
+
+    const previousName = user.name;
+
+    setUser((previousUser) => ({
+      ...previousUser,
+      name: data.fullName,
+      email: data.email,
+      department: data.department || 'N/A',
+    }));
+
+    if (previousName !== data.fullName) {
+      setStudents((previous) =>
+        previous.map((student) =>
+          student.assignedAdvisor === previousName
+            ? { ...student, assignedAdvisor: data.fullName }
+            : student
+        )
+      );
+
+      setSelectedStudent((previous) =>
+        previous?.assignedAdvisor === previousName
+          ? { ...previous, assignedAdvisor: data.fullName }
+          : previous
+      );
+    }
+
+    const savedUser = localStorage.getItem('currentUser');
+    if (!savedUser) return;
+
+    try {
+      const parsedUser = JSON.parse(savedUser);
+      localStorage.setItem(
+        'currentUser',
+        JSON.stringify({
+          ...parsedUser,
+          fullName: data.fullName,
+          email: data.email,
+          department: data.department || '',
+        })
+      );
+    } catch {
+      /* ignore */
+    }
   }
-}
 
   async function handleToggleCourse(courseCode) {
     setCartError('');
