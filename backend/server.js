@@ -17,7 +17,10 @@ const app = express();
 const PORT = process.env.PORT || 5001;
 
 import dns from 'node:dns';
-dns.setServers(['1.1.1.1', '8.8.8.8']);
+// Local-only DNS workaround (not needed on Vercel)
+if (!process.env.VERCEL) {
+  dns.setServers(['1.1.1.1', '8.8.8.8']);
+}
 
 app.use(cors());
 app.use(express.json({ limit: "3mb" }));
@@ -56,6 +59,49 @@ async function findInstructor(userId) {
   if (!user || user.role !== "Instructor") return null;
   return user;
 }
+
+// ---------- Database Connection (cached for serverless) ----------
+let connectionPromise = null;
+
+async function connectDB() {
+  if (mongoose.connection.readyState === 1) return;
+
+  if (!connectionPromise) {
+    connectionPromise = (async () => {
+      if (!process.env.MONGO_URI) {
+        throw new Error("MONGO_URI is not defined in environment variables.");
+      }
+
+      await mongoose.connect(process.env.MONGO_URI);
+      console.log("MongoDB connected");
+
+      const courseCount = await Course.countDocuments();
+      if (courseCount === 0) {
+        await Course.insertMany(defaultCourses);
+        console.log("Default courses added");
+      }
+
+      await migrateCourseRecords();
+      await migrateReviewDetails();
+    })().catch((error) => {
+      connectionPromise = null; // allow retry on the next request
+      throw error;
+    });
+  }
+
+  await connectionPromise;
+}
+
+// Make sure the database is connected before any route runs
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error("Database connection failed:", error.message);
+    res.status(500).json({ message: "Database connection failed." });
+  }
+});
 
 app.post("/api/register", async (req, res) => {
   try {
@@ -1147,27 +1193,18 @@ async function migrateReviewDetails() {
   }
 }
 
-async function startServer() {
-  try {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log("MongoDB connected");
-
-    const courseCount = await Course.countDocuments();
-    if (courseCount === 0) {
-      await Course.insertMany(defaultCourses);
-      console.log("Default courses added");
-    }
-
-    await migrateCourseRecords();
-    await migrateReviewDetails();
-
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
+// Run listen locally only; on Vercel we export the app instead
+if (!process.env.VERCEL) {
+  connectDB()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+      });
+    })
+    .catch((error) => {
+      console.error("Database connection failed:", error.message);
+      process.exit(1);
     });
-  } catch (error) {
-    console.error("Database connection failed:", error.message);
-    process.exit(1);
-  }
 }
 
-startServer();
+export default app;
