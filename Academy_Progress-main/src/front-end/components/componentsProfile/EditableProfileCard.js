@@ -53,11 +53,16 @@ async function handleSubmit(event) {
   }
 
   try {
+    setSaving(true);
+
     await onSave({ name, email, department });
+
     setError('');
     setIsEditing(false);
   } catch (err) {
     setError(err.message);
+  } finally {
+    setSaving(false);
   }
 }
 
