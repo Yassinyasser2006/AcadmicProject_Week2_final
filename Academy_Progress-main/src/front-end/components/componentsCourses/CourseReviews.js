@@ -20,7 +20,7 @@ function CourseReviews({ course, user, onCourseUpdated }) {
       setLoading(true);
 
       const response = await fetch(
-        `http://localhost:5001/api/courses/${course._id}/reviews`,
+        `https://acadmic-project-week2-final.vercel.app/api/courses/${course._id}/reviews`,
         {
           method: 'POST',
           headers: {

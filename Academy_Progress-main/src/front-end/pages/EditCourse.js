@@ -30,7 +30,7 @@ function EditCourse() {
 
     setUser(parsedUser);
 
-    fetch(`http://localhost:5001/api/courses/${id}`)
+    fetch(`https://acadmic-project-week2-final.vercel.app/api/courses/${id}`)
       .then((res) => {
         if (!res.ok) throw new Error('Request failed');
         return res.json();
@@ -45,7 +45,7 @@ function EditCourse() {
   }
 
   async function handleUpdate(formData) {
-    const response = await fetch(`http://localhost:5001/api/courses/${id}`, {
+    const response = await fetch(`https://acadmic-project-week2-final.vercel.app/api/courses/${id}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',

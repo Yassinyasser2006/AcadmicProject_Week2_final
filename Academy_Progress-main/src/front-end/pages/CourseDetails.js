@@ -47,7 +47,7 @@ function CourseDetails() {
 
     setUser(parsedUser);
 
-    fetch(`http://localhost:5001/api/courses/${id}`)
+    fetch(`https://acadmic-project-week2-final.vercel.app/api/courses/${id}`)
       .then((res) => {
         if (!res.ok) throw new Error('Request failed');
         return res.json();
@@ -116,7 +116,7 @@ function CourseDetails() {
 
     try {
       const response = await fetch(
-        `http://localhost:5001/api/courses/${course._id}?userId=${user._id}`,
+        `https://acadmic-project-week2-final.vercel.app/api/courses/${course._id}?userId=${user._id}`,
         { method: 'DELETE' }
       );
 

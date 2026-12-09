@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:5001';
+const API_BASE_URL = 'https://acadmic-project-week2-final.vercel.app';
 
 async function parseJsonResponse(response, fallbackMessage) {
   let data = {};

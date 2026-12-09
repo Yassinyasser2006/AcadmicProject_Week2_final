@@ -70,7 +70,7 @@ function Register() {
     setErrors({});
 
     try {
-      const response = await fetch('http://localhost:5001/api/register', {
+      const response = await fetch('https://acadmic-project-week2-final.vercel.app/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),

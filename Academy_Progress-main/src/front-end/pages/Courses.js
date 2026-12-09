@@ -47,7 +47,7 @@ function Courses() {
 
     setUser(parsedUser);
 
-    fetch('http://localhost:5001/api/courses')
+    fetch('https://acadmic-project-week2-final.vercel.app/api/courses')
       .then((res) => {
         if (!res.ok) throw new Error('Request failed');
         return res.json();

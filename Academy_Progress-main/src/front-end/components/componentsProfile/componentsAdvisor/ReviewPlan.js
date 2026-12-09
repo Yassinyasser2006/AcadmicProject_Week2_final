@@ -41,7 +41,7 @@ function ReviewPlan({
       setSaving(true);
 
       const response = await fetch(
-        `http://localhost:5001/api/users/${encodeURIComponent(
+        `https://acadmic-project-week2-final.vercel.app/api/users/${encodeURIComponent(
           item.student
         )}/courses/${encodeURIComponent(item.course)}`,
         {

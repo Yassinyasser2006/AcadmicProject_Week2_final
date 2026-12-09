@@ -106,7 +106,7 @@ function Profile() {
         );
       });
 
-    fetch('http://localhost:5001/api/courses')
+    fetch('https://acadmic-project-week2-final.vercel.app/api/courses')
       .then((res) => {
         if (!res.ok) throw new Error('Could not load courses.');
         return res.json();
@@ -118,7 +118,7 @@ function Profile() {
   useEffect(() => {
     if (!user || user.role !== 'Advisor') return;
 
-    fetch('http://localhost:5001/api/users')
+    fetch('https://acadmic-project-week2-final.vercel.app/api/users')
       .then((res) => {
         if (!res.ok) throw new Error('Failed to fetch students.');
         return res.json();
@@ -138,7 +138,7 @@ function Profile() {
   function loadAlerts(advisorId) {
     setAlertsError('');
 
-    fetch(`http://localhost:5001/api/users/${advisorId}/at-risk-alerts`)
+    fetch(`https://acadmic-project-week2-final.vercel.app/api/users/${advisorId}/at-risk-alerts`)
       .then((res) => {
         if (!res.ok) throw new Error('Request failed');
         return res.json();
@@ -159,7 +159,7 @@ function Profile() {
 
   async function handleUploadPicture(picture) {
     const response = await fetch(
-      `http://localhost:5001/api/users/${user._id}/picture`,
+      `https://acadmic-project-week2-final.vercel.app/api/users/${user._id}/picture`,
       {
         method: 'PATCH',
         headers: {
@@ -183,7 +183,7 @@ function Profile() {
 
   async function handleRemovePicture() {
     const response = await fetch(
-      `http://localhost:5001/api/users/${user._id}/picture`,
+      `https://acadmic-project-week2-final.vercel.app/api/users/${user._id}/picture`,
       { method: 'DELETE' }
     );
 
@@ -201,7 +201,7 @@ function Profile() {
 
   async function handleSaveProfile({ name, email, department }) {
   const response = await fetch(
-    `http://localhost:5001/api/users/${user._id}/profile`,
+    `https://acadmic-project-week2-final.vercel.app/api/users/${user._id}/profile`,
     {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -267,7 +267,7 @@ function Profile() {
 
   async function handleFinalizeSelection() {
     try {
-      const url = `http://localhost:5001/api/users/${user._id}/student-selection`;
+      const url = `https://acadmic-project-week2-final.vercel.app/api/users/${user._id}/student-selection`;
 
       const response = await fetch(url, {
         method: 'PATCH',
@@ -297,7 +297,7 @@ function Profile() {
     setIsRegistering(true);
 
     try {
-      const url = `http://localhost:5001/api/users/${user._id}/registration`;
+      const url = `https://acadmic-project-week2-final.vercel.app/api/users/${user._id}/registration`;
 
       const response = await fetch(url, {
         method: 'PATCH',
@@ -326,7 +326,7 @@ function Profile() {
   async function handleDeleteCourse(courseCode) {
     try {
       const response = await fetch(
-        `http://localhost:5001/api/users/${user._id}/courses/${encodeURIComponent(courseCode)}`,
+        `https://acadmic-project-week2-final.vercel.app/api/users/${user._id}/courses/${encodeURIComponent(courseCode)}`,
         {
           method: 'DELETE',
         }
@@ -375,7 +375,7 @@ function Profile() {
   }
 
   function handleTogglePlan(student, courseCode, inPlan) {
-    const base = `http://localhost:5001/api/users/${user._id}/review-plan`;
+    const base = `https://acadmic-project-week2-final.vercel.app/api/users/${user._id}/review-plan`;
 
     if (inPlan) {
       return callPlan(
@@ -393,21 +393,21 @@ function Profile() {
 
   function handleRemoveFromPlan(studentId, courseCode) {
     return callPlan(
-      `http://localhost:5001/api/users/${user._id}/review-plan/${encodeURIComponent(studentId)}/${encodeURIComponent(courseCode)}`,
+      `https://acadmic-project-week2-final.vercel.app/api/users/${user._id}/review-plan/${encodeURIComponent(studentId)}/${encodeURIComponent(courseCode)}`,
       { method: 'DELETE' }
     );
   }
 
   function handleFinalizePlan() {
     return callPlan(
-      `http://localhost:5001/api/users/${user._id}/review-plan/finalize`,
+      `https://acadmic-project-week2-final.vercel.app/api/users/${user._id}/review-plan/finalize`,
       { method: 'PATCH' }
     );
   }
 
   function handleReopenPlan() {
     return callPlan(
-      `http://localhost:5001/api/users/${user._id}/review-plan/reopen`,
+      `https://acadmic-project-week2-final.vercel.app/api/users/${user._id}/review-plan/reopen`,
       { method: 'PATCH' }
     );
   }
@@ -445,7 +445,7 @@ function Profile() {
   async function handleAddStudent(studentId) {
     try {
       const response = await fetch(
-        `http://localhost:5001/api/users/${user._id}/students`,
+        `https://acadmic-project-week2-final.vercel.app/api/users/${user._id}/students`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -481,7 +481,7 @@ function Profile() {
 
     try {
       const response = await fetch(
-        `http://localhost:5001/api/users/${user._id}/students/${encodeURIComponent(student._id)}`,
+        `https://acadmic-project-week2-final.vercel.app/api/users/${user._id}/students/${encodeURIComponent(student._id)}`,
         { method: 'DELETE' }
       );
       const data = await response.json();

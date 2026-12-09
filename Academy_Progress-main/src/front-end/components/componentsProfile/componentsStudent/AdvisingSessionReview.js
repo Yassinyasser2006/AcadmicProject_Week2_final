@@ -9,7 +9,7 @@ function AdvisingSessionReview({ studentId }) {
 
   // is removed
   // useEffect(() => {
-  //   fetch(`http://localhost:5001/api/users/${studentId}`)
+  //   fetch(`https://acadmic-project-week2-final.vercel.app/api/users/${studentId}`)
   //     .then((res) => res.json())
   //     .then((data) => setReviews((data.studentReviews || []).slice(0, 1)))
   //     .catch(() => setReviews([]));
@@ -20,7 +20,7 @@ useEffect(() => {
   const fetchReviews = async () => {
     try {
       const response = await fetch(
-        `http://localhost:5001/api/reviews/${studentId}`
+        `https://acadmic-project-week2-final.vercel.app/api/reviews/${studentId}`
       );
       const data = await response.json();
       if (!response.ok) {
@@ -45,7 +45,7 @@ useEffect(() => {
     }
     try {
       setLoading(true);
-      const response = await fetch('http://localhost:5001/api/reviews', {
+      const response = await fetch('https://acadmic-project-week2-final.vercel.app/api/reviews', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -12,7 +12,7 @@ function CourseTable({ courseCode, catalogCourse, searchTerm, setSearchTerm }) {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    fetch('http://localhost:5001/api/users')
+    fetch('https://acadmic-project-week2-final.vercel.app/api/users')
       .then((res) => {
         if (!res.ok) throw new Error('Request failed');
         return res.json();
@@ -39,7 +39,7 @@ function CourseTable({ courseCode, catalogCourse, searchTerm, setSearchTerm }) {
     try {
       setSaving(true);
 
-      const url = `http://localhost:5001/api/users/${encodeURIComponent(studentId)}/courses/${encodeURIComponent(courseCode)}`;
+      const url = `https://acadmic-project-week2-final.vercel.app/api/users/${encodeURIComponent(studentId)}/courses/${encodeURIComponent(courseCode)}`;
 
       const response = await fetch(url, {
         method: 'PATCH',
